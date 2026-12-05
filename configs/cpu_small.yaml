@@ -16,7 +16,7 @@ model:
 train:
   lr: 5.0e-4
   warmup_steps: 500
-  max_steps: 24000
+  max_steps: 34000
   max_frames: 6000      # padded mel frames per batch (about 9 clips)
   log_every: 25
   eval_every: 500
