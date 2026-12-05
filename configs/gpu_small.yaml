@@ -1,0 +1,21 @@
+# First real model: one 24 GB GPU, the ~35 h starter dataset or a few hundred hours.
+model:
+  style_dim: 256
+  text_dim: 384
+  text_depth: 6
+  text_heads: 4
+  dim: 512
+  depth: 12
+  heads: 8
+  ff_mult: 4
+  dropout: 0.1
+  crop_frames: 0        # train the decoder on whole utterances
+train:
+  lr: 2.0e-4
+  warmup_steps: 4000
+  max_steps: 300000
+  max_frames: 40000     # about 7 minutes of audio per batch; lower it if memory runs out
+  log_every: 100
+  eval_every: 2000
+  save_every: 1000
+  num_workers: 8

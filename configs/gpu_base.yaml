@@ -1,0 +1,21 @@
+# Target model for the full dataset (1,000+ hours, hundreds of speakers).
+model:
+  style_dim: 256
+  text_dim: 512
+  text_depth: 8
+  text_heads: 8
+  dim: 768
+  depth: 18
+  heads: 12
+  ff_mult: 4
+  dropout: 0.1
+  crop_frames: 0
+train:
+  lr: 1.0e-4
+  warmup_steps: 10000
+  max_steps: 800000
+  max_frames: 60000     # per GPU; sized for 48 GB, halve for 24 GB
+  log_every: 100
+  eval_every: 5000
+  save_every: 2000
+  num_workers: 8

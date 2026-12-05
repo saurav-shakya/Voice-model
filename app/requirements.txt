@@ -1,0 +1,5 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchaudio
+gradio
+voicemodel @ git+https://github.com/saurav-shakya/Voice-model@ccr-76fa8a32-q0u38u

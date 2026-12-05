@@ -42,7 +42,7 @@ def word_script(word: str) -> int:
 
 # Romanised Hindi words frequent enough to matter and that are either not
 # English words or far more likely to be Hindi inside a Hinglish sentence.
-# This seed list is extended from corpus statistics by scripts/build_lexicon.py.
+# scripts/build_lexicon.py extends this seed list from corpus statistics into lexicon.json.
 _SEED_HI_ROM = """
 hai hain hoon hun hu ho tha thi the thay hoga hogi honge hota hoti hote hua hui hue
 nahi nahin nhi mat na haan han ji jee kya kyu kyun kyon kyunki kaise kaisa kaisi kab
@@ -51,7 +51,7 @@ main mai mein mujhe mujhko mera meri mere hum ham hamara hamari hamare humein ha
 tum tu tera teri tere tumhara tumhari tumhare tumhe tujhe aap aapka aapki aapke aapko
 yeh ye yah woh wo vo vah ve inka inki inke unka unki unke isko usko isse usse uska uski uske iska iski iske
 ka ki ke ko se par pe tak bhi hi toh aur ya lekin magar par phir fir agar jab tab
-abhi ab kal aaj parso subah shaam sham raat din dopahar baje saal mahina hafta
+abhi ab kal aaj parso subah shaam sham raat din dopahar baje saal mahina hafta der kaafi
 bahut bahot bohot thoda thodi zyada jyada kam accha acha achha achchha theek thik sahi galat
 kar karo kare karna karke karta karti karte kiya kiye karenge karunga karungi kijiye
 raha rahi rahe rehna gaya gayi gaye jaa ja jao jana jaana jaata jaati aa aao aana aaya aayi aaye
@@ -76,11 +76,19 @@ _AMBIGUOUS = {
 
 
 class Lexicon:
-    """Decides whether a Latin-script word is romanised Hindi or English."""
+    """Word lists used to tell romanised Hindi from English.
 
-    def __init__(self, hi_rom: set[str] | None = None, ambiguous: set[str] | None = None):
+    * ``hi_rom``   - romanised Hindi word forms;
+    * ``ambiguous`` - forms that are also English words ("main", "to", "do");
+    * ``english``  - common English words, used to recognise that an unknown
+      word is probably Hindi in an unseen spelling.
+    """
+
+    def __init__(self, hi_rom: set[str] | None = None, ambiguous: set[str] | None = None,
+                 english: set[str] | None = None):
         self.hi_rom = set(_SEED_HI_ROM) if hi_rom is None else set(hi_rom)
         self.ambiguous = set(_AMBIGUOUS) if ambiguous is None else set(ambiguous)
+        self.english = set() if english is None else set(english)
 
     @classmethod
     def load(cls, path: str | Path) -> "Lexicon":
@@ -88,35 +96,46 @@ class Lexicon:
         lex = cls()
         lex.hi_rom |= set(data.get("hi_rom", []))
         lex.ambiguous |= set(data.get("ambiguous", []))
+        lex.english |= set(data.get("english", []))
         return lex
 
     def save(self, path: str | Path) -> None:
-        data = {"hi_rom": sorted(self.hi_rom), "ambiguous": sorted(self.ambiguous)}
+        data = {"hi_rom": sorted(self.hi_rom), "ambiguous": sorted(self.ambiguous),
+                "english": sorted(self.english)}
         Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=0), encoding="utf-8")
 
 
-DEFAULT_LEXICON = Lexicon()
+_PACKAGED = Path(__file__).with_name("lexicon.json")
+DEFAULT_LEXICON = Lexicon.load(_PACKAGED) if _PACKAGED.exists() else Lexicon()
 
 
 def tag_words(words: list[str], lexicon: Lexicon | None = None) -> list[int]:
     """Tag each word as ``PUNCT``, ``DEVA``, ``EN`` or ``HI_ROM``.
 
-    Unambiguous romanised-Hindi words are tagged first. Ambiguous words
-    ("main", "to", "do") follow the sentence: they count as Hindi when the
-    sentence has at least as many clearly Hindi words as clearly English ones.
+    Words that can only be Hindi or only be English are tagged first. The
+    rest - words that exist in both ("main", "to", "do") and words in neither
+    list (Hindi in an unusual spelling, names) - follow the sentence: they are
+    Hindi when the sentence is a Hindi one, English otherwise.
     """
     lex = lexicon or DEFAULT_LEXICON
     tags = [word_script(w) for w in words]
-    lowered = [w.lower().strip("'") for w in words]
-    for i, (word, tag) in enumerate(zip(lowered, tags)):
-        if tag == EN and word in lex.hi_rom and word not in lex.ambiguous:
+    undecided = []
+    for i, (word, tag) in enumerate(zip(words, tags)):
+        if tag != EN:
+            continue
+        word = word.lower().strip("'")
+        if word in lex.hi_rom and word not in lex.ambiguous:
             tags[i] = HI_ROM
+        elif word in lex.ambiguous or (lex.english and word not in lex.english):
+            undecided.append(i)
     hindi = sum(t in (DEVA, HI_ROM) for t in tags)
-    english = sum(t == EN and w not in lex.ambiguous for w, t in zip(lowered, tags))
-    if hindi and hindi >= english:
-        for i, (word, tag) in enumerate(zip(lowered, tags)):
-            if tag == EN and word in lex.ambiguous and word in lex.hi_rom:
-                tags[i] = HI_ROM
+    english = sum(t == EN for t in tags) - len(undecided)
+    # A Hindi sentence often carries more English content words than Hindi
+    # ones ("is app ko download karna easy hai"), so two clear Hindi words
+    # are enough unless English outnumbers them more than two to one.
+    if hindi >= 1 and (hindi >= english or (hindi >= 2 and 2 * hindi >= english)):
+        for i in undecided:
+            tags[i] = HI_ROM
     return tags
 
 
