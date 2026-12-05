@@ -56,7 +56,12 @@ def transcribe(wav_path: str, bucket: str, model_size: str = "large-v3-turbo") -
 
         device = "cuda" if torch.cuda.is_available() else "cpu"
         _ASR = WhisperModel(model_size, device=device, compute_type="float16" if device == "cuda" else "int8")
-    segments, _ = _ASR.transcribe(wav_path, language="en" if bucket == "en_in" else "hi", beam_size=5,
+    import soundfile as sf
+    import torchaudio
+
+    data, sr = sf.read(wav_path, dtype="float32", always_2d=True)
+    audio = torchaudio.functional.resample(torch.from_numpy(data).mean(1), sr, 16_000).numpy()
+    segments, _ = _ASR.transcribe(audio, language="en" if bucket == "en_in" else "hi", beam_size=5,
                                   condition_on_previous_text=False)
     return " ".join(s.text.strip() for s in segments)
 

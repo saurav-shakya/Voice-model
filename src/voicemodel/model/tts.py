@@ -168,6 +168,10 @@ class VoiceModel(nn.Module):
 
         log_dur = self.duration_predictor(h.detach(), style.detach(), text_mask)
         dur_loss = ((log_dur - durations.clamp(min=1).float().log()) ** 2 * text_mask).sum() / text_mask.sum()
+        # Fitting log-durations alone under-predicts the total length (the mean
+        # of logs is below the log of the mean), so also match the utterance length.
+        total = (log_dur.clamp(max=6).exp() * text_mask).sum(1)
+        dur_loss = dur_loss + ((total - mel_lens).abs() / mel_lens).mean()
 
         mu_frames = expand_by_duration(mu, durations, mel.shape[1])
         prior_loss = (((mel - mu_frames) ** 2) * mel_mask.unsqueeze(-1)).sum() / (mel_mask.sum() * cfg.n_mels)
@@ -225,11 +229,17 @@ class VoiceModel(nn.Module):
         text_mask = torch.ones(1, all_ids.shape[0], dtype=torch.bool, device=dev)
         h, mu = self.text_encoder(one(all_ids), one(all_tags), style, text_mask)
         log_dur = self.duration_predictor(h, style, text_mask)
-        durations = (log_dur.exp() / speed).round().clamp(min=1).long()
+        predicted = log_dur.exp() / speed
         if in_context:
             # The reference durations are known exactly: align its text to its audio.
             ref_dur = monotonic_alignment(mu[:, :n_ref_tokens], one(ref_mel),
                                           torch.tensor([n_ref_tokens]), torch.tensor([n_ref]))
+            # Match the reference speaker's pace: scale by how far off the
+            # predictor is on the part whose true length is known.
+            pace = (n_ref / predicted[:, :n_ref_tokens].sum() * speed).clamp(0.6, 1.8)
+            predicted = predicted * pace
+        durations = predicted.round().clamp(min=1).long()
+        if in_context:
             durations[:, :n_ref_tokens] = ref_dur
         else:
             n_ref = 0

@@ -11,6 +11,8 @@ model:
   ff_mult: 2
   dropout: 0.0
   crop_frames: 224      # decoder trains on 2.4 s windows
+  p_drop_prompt: 0.15   # few speakers and few steps: spend most steps fully conditioned
+  p_drop_all: 0.1
 train:
   lr: 5.0e-4
   warmup_steps: 500
