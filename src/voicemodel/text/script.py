@@ -1,0 +1,130 @@
+"""Script detection and per-word language tagging.
+
+Every word of the input gets one of three tags, which the model receives as an
+extra embedding next to each character:
+
+* ``DEVA``  - written in Devanagari (Hindi, or an English loanword spelled in
+  Devanagari, as Hindi corpora do).
+* ``EN``    - Latin script, English spelling ("meeting", "schedule").
+* ``HI_ROM`` - Latin script, romanised Hindi ("kal", "nahi", "accha").
+
+Telling ``EN`` from ``HI_ROM`` is what makes Roman-script Hinglish work: the
+same letters are pronounced differently ("to", "main", "are"). Training data
+carries the true tag; at inference :func:`tag_words` guesses it from a lexicon.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+PUNCT, DEVA, EN, HI_ROM = 0, 1, 2, 3
+TAG_NAMES = ("punct", "deva", "en", "hi_rom")
+NUM_TAGS = len(TAG_NAMES)
+
+
+def is_devanagari(ch: str) -> bool:
+    return "ऀ" <= ch <= "ॿ"
+
+
+def is_latin(ch: str) -> bool:
+    return ("a" <= ch <= "z") or ("A" <= ch <= "Z")
+
+
+def word_script(word: str) -> int:
+    """``DEVA``, ``EN`` (meaning Latin) or ``PUNCT`` for a single word."""
+    deva = sum(is_devanagari(c) for c in word)
+    latin = sum(is_latin(c) for c in word)
+    if deva == 0 and latin == 0:
+        return PUNCT
+    return DEVA if deva >= latin else EN
+
+
+# Romanised Hindi words frequent enough to matter and that are either not
+# English words or far more likely to be Hindi inside a Hinglish sentence.
+# This seed list is extended from corpus statistics by scripts/build_lexicon.py.
+_SEED_HI_ROM = """
+hai hain hoon hun hu ho tha thi the thay hoga hogi honge hota hoti hote hua hui hue
+nahi nahin nhi mat na haan han ji jee kya kyu kyun kyon kyunki kaise kaisa kaisi kab
+kahan kaha kidhar kaun kon kitna kitni kitne kis kiska kiski kiske kuch kuchh koi
+main mai mein mujhe mujhko mera meri mere hum ham hamara hamari hamare humein hame
+tum tu tera teri tere tumhara tumhari tumhare tumhe tujhe aap aapka aapki aapke aapko
+yeh ye yah woh wo vo vah ve inka inki inke unka unki unke isko usko isse usse uska uski uske iska iski iske
+ka ki ke ko se par pe tak bhi hi toh aur ya lekin magar par phir fir agar jab tab
+abhi ab kal aaj parso subah shaam sham raat din dopahar baje saal mahina hafta
+bahut bahot bohot thoda thodi zyada jyada kam accha acha achha achchha theek thik sahi galat
+kar karo kare karna karke karta karti karte kiya kiye karenge karunga karungi kijiye
+raha rahi rahe rehna gaya gayi gaye jaa ja jao jana jaana jaata jaati aa aao aana aaya aayi aaye
+de do dena diya diye di le lo lena liya liye li bol bolo bolna bola boli bata batao batana bataya
+dekh dekho dekhna dekha sun suno sunna suna chal chalo chalna chala chalte ruk ruko
+sakta sakti sakte chahiye chahta chahti chahte pata lagta lagti laga lagi mil milta milega milna
+wala wali wale waala waali waale liye saath sath baad pehle pahle andar bahar upar neeche niche paas pass door
+bhai behen didi yaar dost beta beti maa papa ghar kaam paisa paise rupaye rupay log baat cheez
+ek teen char chaar paanch panch chhe saat aath nau das sau hazaar hazar
+namaste shukriya dhanyavaad dhanyawad kripya zaroor zaruri jaldi dheere sab sabhi bas sirf
+kyunki isliye isiliye waise vaise matlab shayad bilkul ekdum bada badi bade chhota chhoti chhote naya nayi naye purana
+""".split()
+
+# Latin words that are also valid English: without Hindi context they stay EN.
+_AMBIGUOUS = {
+    "main", "to", "do", "the", "par", "bus", "hum", "ham", "tab", "jab", "ab", "is", "us",
+    "me", "a", "be", "so", "din", "pass", "door", "log", "son", "dost", "mat", "na", "ho",
+    "hi", "tu", "the", "are", "aa", "de", "le", "lo", "bol", "sun", "chal", "mil", "kam",
+    "pe", "ya", "ka", "ki", "ke", "ko", "se", "han", "sab", "bas", "wo", "vo", "ye", "ek",
+    "das", "char", "teen", "sham", "di", "li", "ja", "ji", "fir", "saal", "bade", "bad",
+}
+
+
+class Lexicon:
+    """Decides whether a Latin-script word is romanised Hindi or English."""
+
+    def __init__(self, hi_rom: set[str] | None = None, ambiguous: set[str] | None = None):
+        self.hi_rom = set(_SEED_HI_ROM) if hi_rom is None else set(hi_rom)
+        self.ambiguous = set(_AMBIGUOUS) if ambiguous is None else set(ambiguous)
+
+    @classmethod
+    def load(cls, path: str | Path) -> "Lexicon":
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        lex = cls()
+        lex.hi_rom |= set(data.get("hi_rom", []))
+        lex.ambiguous |= set(data.get("ambiguous", []))
+        return lex
+
+    def save(self, path: str | Path) -> None:
+        data = {"hi_rom": sorted(self.hi_rom), "ambiguous": sorted(self.ambiguous)}
+        Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=0), encoding="utf-8")
+
+
+DEFAULT_LEXICON = Lexicon()
+
+
+def tag_words(words: list[str], lexicon: Lexicon | None = None) -> list[int]:
+    """Tag each word as ``PUNCT``, ``DEVA``, ``EN`` or ``HI_ROM``.
+
+    Unambiguous romanised-Hindi words are tagged first. Ambiguous words
+    ("main", "to", "do") follow the sentence: they count as Hindi when the
+    sentence has at least as many clearly Hindi words as clearly English ones.
+    """
+    lex = lexicon or DEFAULT_LEXICON
+    tags = [word_script(w) for w in words]
+    lowered = [w.lower().strip("'") for w in words]
+    for i, (word, tag) in enumerate(zip(lowered, tags)):
+        if tag == EN and word in lex.hi_rom and word not in lex.ambiguous:
+            tags[i] = HI_ROM
+    hindi = sum(t in (DEVA, HI_ROM) for t in tags)
+    english = sum(t == EN and w not in lex.ambiguous for w, t in zip(lowered, tags))
+    if hindi and hindi >= english:
+        for i, (word, tag) in enumerate(zip(lowered, tags)):
+            if tag == EN and word in lex.ambiguous and word in lex.hi_rom:
+                tags[i] = HI_ROM
+    return tags
+
+
+def sentence_language(tags: list[int]) -> str:
+    """Bucket a tagged sentence as ``hi``, ``en`` or ``hinglish``."""
+    kinds = {t for t in tags if t != PUNCT}
+    if kinds <= {DEVA}:
+        return "hi"
+    if kinds <= {EN}:
+        return "en"
+    return "hinglish"

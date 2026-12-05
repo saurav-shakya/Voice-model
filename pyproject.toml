@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voicemodel"
+version = "0.1.0"
+description = "Zero-shot voice cloning TTS for Hindi, Hinglish and Indian English"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.3",
+    "torchaudio>=2.3",
+    "numpy",
+    "numba",
+    "soundfile",
+    "pyyaml",
+    "tqdm",
+    "vocos",
+    "safetensors",
+    "huggingface_hub",
+]
+
+[project.optional-dependencies]
+data = ["datasets", "librosa", "pyarrow"]
+eval = ["faster-whisper", "jiwer", "speechbrain"]
+serve = ["gradio", "fastapi", "uvicorn"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
