@@ -53,13 +53,14 @@ def main() -> None:
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--isolated", action="store_true", help="serve with cross-origin isolation (multi-threaded)")
     ap.add_argument("--base", help="load models and text code from this URL instead of the local copy")
+    ap.add_argument("--page", default="web/index.html", help="page to open, relative to the repository root")
     ap.add_argument("--screenshot", help="also click through the page once and save a screenshot here")
     args = ap.parse_args()
 
     Handler.isolated = args.isolated
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    url = f"http://127.0.0.1:{server.server_port}/web/index.html" + (f"?base={args.base}" if args.base else "")
+    url = f"http://127.0.0.1:{server.server_port}/{args.page}" + (f"?base={args.base}" if args.base else "")
 
     voice = Voice.load(args.ckpt)
     voice.model.float()

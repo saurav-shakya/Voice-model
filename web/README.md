@@ -47,3 +47,12 @@ two waveforms; they agree to within 0.002 on a scale of -1 to 1.
 (IndicTTS Hindi, IIT Madras). `unseen_hi_male` is from SYSPIN (IISc) and
 `unseen_en_speaker` from IndicTTS English; neither speaker was trained on.
 All are CC BY 4.0.
+
+## Hosting
+
+`space/` holds the two files of the Hugging Face static Space
+(`sauravssss/voice-model-demo`): a card and a 45-line page that loads
+`index.html` and `app.js` from this repository. The Space therefore follows
+whatever is on the default branch here, a few minutes after each push. The
+`custom_headers` in its card switch on cross-origin isolation, which lets the
+networks use several CPU threads.

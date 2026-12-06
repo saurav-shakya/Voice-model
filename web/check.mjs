@@ -13,9 +13,9 @@ const page = await browser.newPage();
 page.on("console", (message) => { if (message.type() === "error") console.error("page:", message.text()); });
 page.on("pageerror", (error) => console.error("page error:", error.message));
 await page.goto(url);
-await page.waitForFunction(() => document.getElementById("status").textContent.startsWith("Ready")
-  || document.getElementById("status").textContent.startsWith("Could not"), null, { timeout: 600_000 });
-const status = await page.textContent("#status");
+const statusText = () => (document.getElementById("status") || document.getElementById("boot") || {}).textContent || "";
+await page.waitForFunction(`(${statusText})().match(/^(Ready|Could not)/)`, null, { timeout: 600_000 });
+const status = await page.evaluate(statusText);
 if (!status.startsWith("Ready")) { console.error(status); process.exit(1); }
 
 const result = await page.evaluate(async ({ job, reference, noise }) => {

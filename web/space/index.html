@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice-model: Hindi, Hinglish and Indian English voice cloning</title>
+</head>
+<body>
+<p id="boot" style="font: 16px system-ui, sans-serif; margin: 32px 20px">Loading the demo</p>
+<script type="module">
+// This Space is a thin shell: the page itself lives in the web/ folder of
+// https://github.com/saurav-shakya/Voice-model and is loaded from there, so
+// pushing to that repository updates this demo.
+const WEB = "https://raw.githubusercontent.com/saurav-shakya/Voice-model/HEAD/web/";
+
+async function text(name) {
+  const response = await fetch(WEB + name);
+  if (!response.ok) throw new Error(`${name}: ${response.status}`);
+  return response.text();
+}
+
+function run(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.crossOrigin = "anonymous";
+    script.onload = resolve;
+    script.onerror = () => reject(new Error(`could not load ${src}`));
+    document.head.append(script);
+  });
+}
+
+try {
+  const [html, code] = await Promise.all([text("index.html"), text("app.js")]);
+  const page = new DOMParser().parseFromString(html, "text/html");
+  const libraries = [...page.querySelectorAll("script[src^='https://']")].map((script) => script.src);
+  document.head.append(...page.head.querySelectorAll("style"));
+  document.body.replaceChildren(...page.body.querySelectorAll("main"));
+  for (const library of libraries) await run(library);
+  await run(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
+} catch (error) {
+  document.getElementById("boot").textContent = `Could not load the demo: ${error.message}`;
+}
+</script>
+</body>
+</html>
