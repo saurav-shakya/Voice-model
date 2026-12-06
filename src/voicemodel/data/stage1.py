@@ -187,6 +187,9 @@ def main() -> None:
     api.create_repo(args.repo, repo_type="dataset", private=True, exist_ok=True)
     work = Path(args.work)
     work.mkdir(parents=True, exist_ok=True)
+    # Leftovers of an interrupted run were never recorded as done; they are rebuilt.
+    shutil.rmtree(work / "download", ignore_errors=True)
+    shutil.rmtree(work / "out", ignore_errors=True)
     state_path = work / STATE
     state = json.loads(state_path.read_text()) if state_path.exists() else {}
     jobs = []
@@ -223,13 +226,16 @@ def main() -> None:
     with ProcessPoolExecutor(args.workers) as pool:
         futures = {pool.submit(process_shard, name, remote, str(work)): f"{name}:{remote}" for name, remote in jobs}
         for future in as_completed(futures):
-            result = future.result()
+            try:
+                result = future.result()
+            except Exception as err:  # e.g. a dropped connection: skip, a later run retries the shard
+                print(f"{futures[future]}: failed ({type(err).__name__}: {err}); will retry on the next run", flush=True)
+                continue
             s = result["stats"]
             print(f"{futures[future]}: kept {s['kept']}, {s['seconds'] / 3600:.2f} h, "
                   f"{len(s['speakers'])} speakers, rejected {s['rejected']}", flush=True)
             pending.append((futures[future], result))
-            if len(pending) >= 4:
-                flush()
+            flush()   # upload each shard as soon as it is done, so a restart loses little
     flush()
 
     totals: dict[str, dict] = {}
