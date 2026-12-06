@@ -1,6 +1,6 @@
 {
-  "id": "sauravvx/voice-model-gpu-small",
-  "title": "voice-model-gpu-small",
+  "id": "sauravvx/voice-model-train",
+  "title": "voice-model-train",
   "code_file": "train_gpu_small.py",
   "language": "python",
   "kernel_type": "script",
@@ -8,7 +8,6 @@
   "enable_gpu": "true",
   "enable_tpu": "false",
   "enable_internet": "true",
-  "machine_shape": "NvidiaTeslaT4",
   "dataset_sources": [],
   "competition_sources": [],
   "kernel_sources": [],
