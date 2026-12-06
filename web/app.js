@@ -396,6 +396,9 @@ function element(tag, properties = {}, children = []) {
 
 const percent = (value) => (value == null ? "n/a" : `${(100 * value).toFixed(0)}%`);
 const score = (value) => (value == null ? "n/a" : value.toFixed(2));
+// rtf = seconds of computing per second of audio, measured on 4 CPU cores
+const speed = (rtf) => (rtf == null ? "" : rtf <= 1 ? `${(1 / rtf).toFixed(1)}x faster than real time on a CPU`
+  : `${rtf.toFixed(1)}x slower than real time on a CPU`);
 
 /** Fill the "Listen and compare" section from web/bench/results.json, if it exists. */
 async function renderBenchmark() {
@@ -421,7 +424,7 @@ async function renderBenchmark() {
     element("tbody", {}, systems.map((system) => element("tr", {}, [
       element("td", {}, [
         system.url ? element("a", { href: system.url, textContent: system.name }) : system.name,
-        element("div", { className: "sub", textContent: [system.size && `${system.size} parameters`, system.licence].filter(Boolean).join(", ") }),
+        element("div", { className: "sub", textContent: [system.size && `${system.size} parameters`, system.licence, speed(system.summary.rtf)].filter(Boolean).join(", ") }),
       ]),
       ...columns.map(([, value]) => number(value(system.summary))),
     ]))),

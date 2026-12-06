@@ -43,6 +43,8 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--systems", nargs="+", required=True)
     ap.add_argument("--audio", nargs="*", default=[])
+    ap.add_argument("--speed", help="directory of <system>/timings.json from an undisturbed timing run; "
+                                    "used for the speed figure instead of the benchmark run's own timings")
     args = ap.parse_args()
     bench, out = Path(args.bench), Path(args.out)
     jobs = json.loads((bench / "jobs.json").read_text(encoding="utf-8"))
@@ -52,14 +54,13 @@ def main() -> None:
     scores = {s: json.loads((bench / "out" / s / "scores.json").read_text(encoding="utf-8")) for s in args.systems}
     systems = []
     for system in args.systems:
-        timings = bench / "out" / system / "timings.json"
-        rows = scores[system]
-        if timings.exists():  # scores.json keeps no timings; summarise() reads them from the rows
-            for job_id, t in json.loads(timings.read_text()).items():
-                if job_id in rows and "seconds" in t:
-                    rows[job_id].update(seconds=t["seconds"], audio_seconds=t["audio_seconds"])
+        summary = summarise(scores[system], jobs)
+        timings = Path(args.speed) / system / "timings.json" if args.speed else bench / "out" / system / "timings.json"
+        timed = [t for t in json.loads(timings.read_text()).values() if "seconds" in t] if timings.exists() else []
+        # seconds of computing per second of audio produced
+        summary["rtf"] = sum(t["seconds"] for t in timed) / sum(t["audio_seconds"] for t in timed) if timed else None
         systems.append({"id": system, **SYSTEMS.get(system, {"name": system}), "has_audio": system in args.audio,
-                        "summary": summarise(rows, jobs)})
+                        "summary": summary})
 
     clips = []
     for job in jobs:
