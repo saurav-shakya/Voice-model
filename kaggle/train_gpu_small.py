@@ -26,6 +26,7 @@ def sh(cmd: str) -> None:
 
 
 sh("nvidia-smi --query-gpu=name,memory.total --format=csv")
+shutil.rmtree(CODE, ignore_errors=True)   # so "Run All" can be pressed again in the same session
 sh(f"git clone -q --depth 1 -b {BRANCH} https://github.com/saurav-shakya/Voice-model {CODE}")
 sh(f"cd {CODE} && git log -1 --format='code: %h %s' && pip install -q -e '.[data]'")
 sh(f"cd {CODE} && python -m voicemodel.data.from_hub --out {DATA} --workers 4 | tail -1")
