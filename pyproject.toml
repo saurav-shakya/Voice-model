@@ -24,6 +24,7 @@ dependencies = [
 data = ["datasets", "librosa", "pyarrow"]
 eval = ["faster-whisper", "jiwer", "speechbrain"]
 serve = ["gradio", "fastapi", "uvicorn"]
+web = ["onnx", "onnxruntime"]
 dev = ["pytest"]
 
 [tool.setuptools.packages.find]

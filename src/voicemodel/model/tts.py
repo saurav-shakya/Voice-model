@@ -236,7 +236,7 @@ class VoiceModel(nn.Module):
                                           torch.tensor([n_ref_tokens]), torch.tensor([n_ref]))
             # Match the reference speaker's pace: scale by how far off the
             # predictor is on the part whose true length is known.
-            pace = (n_ref / predicted[:, :n_ref_tokens].sum() * speed).clamp(0.6, 1.8)
+            pace = (n_ref / (predicted[:, :n_ref_tokens].sum() * speed)).clamp(0.6, 1.8)
             predicted = predicted * pace
         durations = predicted.round().clamp(min=1).long()
         if in_context:

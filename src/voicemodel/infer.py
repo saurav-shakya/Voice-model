@@ -7,7 +7,6 @@
 from __future__ import annotations
 
 import argparse
-import re
 from pathlib import Path
 
 import torch
@@ -16,26 +15,9 @@ from .audio import SAMPLE_RATE, LogMel, denormalize_mel, load_audio, mel_to_wav,
 from .data.prepare import TARGET_PEAK, trim_silence
 from .model import ModelConfig, VoiceModel
 from .text import Lexicon, encode, normalize
+from .text.chunk import split_sentences
 
 MAX_REF_SECONDS = 12.0
-MAX_CHUNK_CHARS = 160
-
-
-def split_sentences(text: str, max_chars: int = MAX_CHUNK_CHARS) -> list[str]:
-    """Split normalised text into chunks the model can say in one go."""
-    sentences = [s.strip() for s in re.split(r"(?<=[.?!])\s+", text) if s.strip()]
-    chunks: list[str] = []
-    for sentence in sentences:
-        while len(sentence) > max_chars:  # very long sentence: break at a comma or space
-            cut = max(sentence.rfind(", ", 0, max_chars), sentence.rfind(" ", 0, max_chars))
-            cut = cut if cut > 0 else max_chars
-            chunks.append(sentence[:cut].strip(" ,"))
-            sentence = sentence[cut:].strip(" ,")
-        if chunks and len(chunks[-1]) + len(sentence) + 1 <= max_chars // 2:
-            chunks[-1] += " " + sentence  # merge very short neighbours
-        else:
-            chunks.append(sentence)
-    return chunks
 
 
 class Voice:

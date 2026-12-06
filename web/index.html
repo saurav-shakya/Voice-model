@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice-model: Hindi, Hinglish and Indian English voice cloning</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1c1b19; --muted: #66625b; --line: #dedbd3; --accent: #b4441f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161513; --card: #201f1c; --ink: #edeae4; --muted: #a09b92; --line: #37352f; --accent: #f08a5d; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+  p { margin: 0 0 12px; }
+  .lede { color: var(--muted); margin-bottom: 24px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .hint { font-weight: 400; color: var(--muted); font-size: 14px; }
+  textarea, select, input[type=file] {
+    width: 100%; font: inherit; color: inherit; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+  }
+  textarea { resize: vertical; min-height: 96px; }
+  .row { margin-bottom: 16px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .examples button {
+    font: inherit; font-size: 14px; color: inherit; background: none; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+  }
+  .examples button:hover { border-color: var(--accent); }
+  .sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  #generate {
+    font: inherit; font-weight: 600; color: #fff; background: var(--accent); cursor: pointer;
+    border: 0; border-radius: 8px; padding: 12px 24px;
+  }
+  #generate:disabled { opacity: 0.5; cursor: default; }
+  #status { color: var(--muted); margin: 12px 0 0; min-height: 24px; }
+  progress { width: 100%; height: 6px; margin-top: 8px; accent-color: var(--accent); }
+  audio { width: 100%; margin-top: 8px; }
+  a { color: var(--accent); }
+  .note { font-size: 14px; color: var(--muted); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Voice-model</h1>
+  <p class="lede">Type Hindi, Hinglish or Indian English, pick a voice, and the model speaks the text in that voice.
+    It runs entirely in your browser: the first visit downloads about 100 MB, and nothing you type or upload leaves this device.</p>
+
+  <section>
+    <div class="row">
+      <label for="text">Text to speak</label>
+      <textarea id="text" lang="hi">Kal subah 10 baje meeting hai, please time pe aa jaana.</textarea>
+      <div class="examples">
+        <button type="button" data-example="नमस्ते, आप कैसे हैं? मुझे आपसे मिलकर बहुत खुशी हुई।">Hindi</button>
+        <button type="button" data-example="Kal subah 10 baje meeting hai, please time pe aa jaana.">Hinglish (Roman)</button>
+        <button type="button" data-example="मैंने आज office में presentation दी और सबको बहुत पसंद आई।">Hinglish (mixed script)</button>
+        <button type="button" data-example="The train to Bengaluru leaves at 6:45 in the evening from platform 3.">Indian English</button>
+        <button type="button" data-example="इस महीने का बिल ₹2,45,000 है।">Numbers</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <label for="voice">Voice to clone</label>
+      <select id="voice"></select>
+      <audio id="ref-player" controls hidden></audio>
+    </div>
+    <div class="row" id="upload-row" hidden>
+      <label for="upload">Your recording <span class="hint">5 to 12 seconds of clear speech, one speaker</span></label>
+      <input type="file" id="upload" accept="audio/*">
+    </div>
+    <div class="row" id="ref-text-row">
+      <label for="ref-text">What the reference recording says
+        <span class="hint">optional, but the voice is copied much more closely with it</span></label>
+      <textarea id="ref-text" lang="hi" style="min-height: 64px"></textarea>
+    </div>
+
+    <div class="row sliders">
+      <div><label for="steps">Sampling steps: <span id="steps-value"></span></label>
+        <input type="range" id="steps" min="4" max="32" step="1" value="16"></div>
+      <div><label for="guidance">Guidance: <span id="guidance-value"></span></label>
+        <input type="range" id="guidance" min="0" max="4" step="0.5" value="2"></div>
+      <div><label for="speed">Speed: <span id="speed-value"></span></label>
+        <input type="range" id="speed" min="0.7" max="1.4" step="0.05" value="1"></div>
+    </div>
+
+    <button type="button" id="generate" disabled>Speak</button>
+    <p id="status" role="status">Starting</p>
+    <progress id="progress" max="1" value="0" hidden></progress>
+    <div id="result" hidden>
+      <audio id="player" controls></audio>
+      <p><a id="download" download="voice-model.wav">Download the audio</a></p>
+    </div>
+  </section>
+
+  <section class="note">
+    <p><strong>What this is.</strong> A small research checkpoint (8.6 million parameters) trained on a CPU with
+      34 hours of open Hindi and Indian English speech from five speakers. It shows that the whole system works
+      from text to audio; it is not yet a finished voice. Larger configurations for GPU training are in the repository.</p>
+    <p><strong>Use it responsibly.</strong> Only clone a voice you have permission to use.</p>
+    <p>Code, training recipe and benchmark:
+      <a href="https://github.com/saurav-shakya/Voice-model">github.com/saurav-shakya/Voice-model</a>.
+      Sample voices are from IndicTTS (IIT Madras) and SYSPIN (IISc), CC BY 4.0. Vocoder: Vocos (MIT).</p>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js" crossorigin="anonymous"></script>
+<script src="app.js"></script>
+</body>
+</html>
