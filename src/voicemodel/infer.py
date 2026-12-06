@@ -27,6 +27,7 @@ class Voice:
         self.model = model.to(device).eval()
         self.device = device
         self.lexicon = lexicon
+        self.romanize_mixed = True  # see text.encode
         self.logmel = LogMel()
 
     @classmethod
@@ -43,7 +44,7 @@ class Voice:
         return cls.load(hf_hub_download(repo_id, filename), device)
 
     def _tokens(self, text: str) -> tuple[torch.Tensor, torch.Tensor]:
-        ids, tags = encode(text, self.lexicon, normalized=True)
+        ids, tags = encode(text, self.lexicon, normalized=True, romanize_mixed=self.romanize_mixed)
         return torch.tensor(ids, device=self.device), torch.tensor(tags, device=self.device)
 
     def reference_mel(self, wav: torch.Tensor) -> torch.Tensor:

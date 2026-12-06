@@ -10,7 +10,8 @@ from __future__ import annotations
 import re
 
 from .normalize import normalize
-from .script import PUNCT, Lexicon, tag_words
+from .romanize import romanize_word
+from .script import DEVA, EN, HI_ROM, PUNCT, Lexicon, tag_words
 
 PAD = "<pad>"
 _PUNCT = " .,?!'-"
@@ -34,17 +35,28 @@ def encode(
     lexicon: Lexicon | None = None,
     word_tags: list[int] | None = None,
     normalized: bool = False,
+    romanize_mixed: bool = True,
 ) -> tuple[list[int], list[int]]:
     """Convert text to ``(char_ids, tag_ids)`` of equal length.
 
     ``word_tags`` overrides the lexicon guess with known tags, one per
     whitespace/punctuation-separated word of the normalised text; training uses
     this because the language of every training sentence is known.
+
+    With ``romanize_mixed`` (and no ``word_tags``), a sentence that mixes
+    Devanagari with Latin-script words is read with its Hindi words spelled in
+    Roman: "कल meeting है" becomes "kal meeting hai". The training data has no
+    Devanagari sentences with English words inside, but it does teach Roman
+    spellings, and on the benchmark this cut errors on such sentences.
     """
     if not normalized:
         text = normalize(text)
     words = _RE_WORD.findall(text)
-    tags = word_tags if word_tags is not None else tag_words(words, lexicon)
+    tags = list(word_tags) if word_tags is not None else tag_words(words, lexicon)
+    if word_tags is None and romanize_mixed and DEVA in tags and (EN in tags or HI_ROM in tags):
+        for i, tag in enumerate(tags):
+            if tag == DEVA:
+                words[i], tags[i] = romanize_word(words[i]), HI_ROM
     if len(tags) != len(words):
         raise ValueError(f"{len(tags)} tags for {len(words)} words")
     ids: list[int] = []

@@ -86,8 +86,21 @@ def test_tagging_devanagari():
     assert set(tag_words(words)) == {DEVA}
 
 
+def test_encode_spells_hindi_in_roman_inside_mixed_script_sentences():
+    ids, tags = encode("कल meeting है")
+    assert decode(ids) == "kal meeting hai"
+    assert DEVA not in tags and HI_ROM in tags and EN in tags
+
+
+def test_encode_keeps_single_script_sentences_and_training_tags():
+    assert decode(encode("कल बैठक है")[0]) == "कल बैठक है"
+    assert decode(encode("is this the right bus to pune?")[0]) == "is this the right bus to pune?"
+    ids, tags = encode("कल meeting है", word_tags=[DEVA, EN, DEVA])  # training passes its own tags
+    assert decode(ids) == "कल meeting है" and HI_ROM not in tags
+
+
 def test_encode_round_trip_and_tags():
-    ids, tags = encode("kal मीटिंग hai!")
+    ids, tags = encode("kal मीटिंग hai!", romanize_mixed=False)
     assert decode(ids) == "kal मीटिंग hai!"
     assert len(ids) == len(tags)
     assert tags[:3] == [HI_ROM] * 3 and tags[3] == PUNCT and tags[4] == DEVA and tags[-1] == PUNCT
