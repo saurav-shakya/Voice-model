@@ -66,6 +66,14 @@ SOURCES: dict[str, Source] = {
                       files="Hindi/train-*.parquet", note="Expressive studio Hindi, 2 voices (gated: accept the form)"),
 }
 STATE = "stage1_state.json"
+STRING_COLUMNS = ["id", "source", "lang", "licence", "text", "speaker", "gender", "text_norm"]
+
+
+def gender_of(value) -> str | None:
+    """Sources code gender as 0/1, words or other numbers; keep it as text."""
+    if value is None:
+        return None
+    return {0: "female", 1: "male"}.get(value, str(value))
 
 
 def speaker_of(name: str, src: Source, rec: dict, shard: str) -> str:
@@ -114,7 +122,29 @@ def process_shard(name: str, remote: str, work: str) -> dict:
     src = SOURCES[name]
     shard = Path(remote).stem.replace("-of-", "_of_")
     local = hf_hub_download(src.repo, remote, repo_type="dataset", local_dir=Path(work) / "download" / name)
-    rows: dict[str, list] = {"train": [], "validation": []}
+    features = {"audio": {"_type": "Audio", "sampling_rate": SAMPLE_RATE}}
+    for column in STRING_COLUMNS:
+        features[column] = {"dtype": "string", "_type": "Value"}
+    features.update(duration={"dtype": "float64", "_type": "Value"}, src_sr={"dtype": "int64", "_type": "Value"})
+    schema = pa.schema([("audio", pa.struct([("bytes", pa.binary()), ("path", pa.string())]))]
+                       + [(c, pa.string()) for c in STRING_COLUMNS]
+                       + [("duration", pa.float64()), ("src_sr", pa.int64())],
+                       metadata={"huggingface": json.dumps({"info": {"features": features}})})
+    # Rows are written in small batches, so memory stays low however large the shard.
+    buffers: dict[str, list] = {"train": [], "validation": []}
+    writers: dict = {}
+    targets: dict[str, Path] = {}
+
+    def write(split: str, final: bool = False) -> None:
+        if not buffers[split] or (len(buffers[split]) < 100 and not final):
+            return
+        if split not in writers:
+            targets[split] = Path(work) / "out" / f"{split}-{name}-{shard}.parquet"
+            targets[split].parent.mkdir(parents=True, exist_ok=True)
+            writers[split] = pq.ParquetWriter(targets[split], schema)
+        writers[split].write_table(pa.Table.from_pylist(buffers[split], schema=schema))
+        buffers[split].clear()
+
     stats = {"kept": 0, "rejected": {}, "seconds": 0.0, "speakers": set()}
     for index, rec in enumerate(records(local, src), 1):
         utt_id = f"{name}_{shard}_{index:05d}"
@@ -134,35 +164,23 @@ def process_shard(name: str, remote: str, work: str) -> dict:
             continue
         buf = io.BytesIO()
         sf.write(buf, np.clip(wav.numpy(), -1, 1), SAMPLE_RATE, format="FLAC", subtype="PCM_16")
-        gender = rec.get(src.gender) if src.gender else None
         speaker = speaker_of(name, src, rec, shard)
-        rows["train" if split_of(utt_id) == "train" else "validation"].append({
+        split = "train" if split_of(utt_id) == "train" else "validation"
+        buffers[split].append({
             "audio": {"bytes": buf.getvalue(), "path": f"{utt_id}.flac"},
             "id": utt_id, "source": name, "lang": src.lang, "licence": src.licence, "text": text,
-            "speaker": speaker, "gender": {0: "female", 1: "male"}.get(gender, gender) if gender is not None else None,
+            "speaker": speaker, "gender": gender_of(rec.get(src.gender) if src.gender else None),
             "text_norm": text_norm, "duration": round(seconds, 3), "src_sr": int(sr)})
+        write(split)
         stats["kept"] += 1
         stats["seconds"] += seconds
         stats["speakers"].add(speaker)
     os.remove(local)
-
-    features = {"audio": {"_type": "Audio", "sampling_rate": SAMPLE_RATE}}
-    for column in ["id", "source", "lang", "licence", "text", "speaker", "gender", "text_norm"]:
-        features[column] = {"dtype": "string", "_type": "Value"}
-    features.update(duration={"dtype": "float64", "_type": "Value"}, src_sr={"dtype": "int64", "_type": "Value"})
-    outputs = []
-    for split, part in rows.items():
-        if not part:
-            continue
-        table = pa.Table.from_pylist(part).cast(pa.schema(
-            [("audio", pa.struct([("bytes", pa.binary()), ("path", pa.string())]))]
-            + [(c, pa.string()) for c in ["id", "source", "lang", "licence", "text", "speaker", "gender", "text_norm"]]
-            + [("duration", pa.float64()), ("src_sr", pa.int64())],
-            metadata={"huggingface": json.dumps({"info": {"features": features}})}))
-        target = Path(work) / "out" / f"{split}-{name}-{shard}.parquet"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        pq.write_table(table, target, row_group_size=100)
-        outputs.append(str(target))
+    for split in buffers:
+        write(split, final=True)
+    for writer in writers.values():
+        writer.close()
+    outputs = [str(t) for t in targets.values()]
     stats["speakers"] = sorted(stats["speakers"])
     return {"name": name, "remote": remote, "outputs": outputs, "stats": stats}
 
