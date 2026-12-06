@@ -63,8 +63,9 @@ transcripts re-spelled in casual Roman during training.
 40 sentences (10 each: Hindi, Roman Hinglish, mixed-script Hinglish, Indian
 English), four reference voices, two of them never seen in training. The
 language columns are character error rates of Whisper large-v3-turbo listening
-to the output (lower is better). Similarity is the cosine between WavLM
-speaker embeddings of output and reference (higher is better).
+to the output (lower is better). Similarity is the cosine between ECAPA
+speaker embeddings of output and reference (higher is better); for scale, two
+real recordings of one speaker average 0.71 and two different speakers 0.15.
 
 <!-- results:start -->
 | Model | Size | Hindi | Hinglish (Roman) | Hinglish (mixed) | Indian English | Similarity: trained voices | Similarity: new voices | Speed vs real time, 4 CPU cores |

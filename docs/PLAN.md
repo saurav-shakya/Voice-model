@@ -53,6 +53,12 @@ scratch. Explicit alignment is the cheaper route for a small team.
 | 2. Zero-shot quality | 1,500+ h, thousands of speakers (Vaani, IndicVoices, Numo, Kathbath, NPTEL, OpenSLR 104) | `gpu_base` (211M) | 4 to 8 GPUs | After stage 1 metrics |
 | 3. Product | Streaming, distilled few-step sampling, consent and watermarking | | | Later |
 
+Deployment is already in place for every stage: `voicemodel.export_onnx`
+turns any checkpoint into ONNX graphs, and the page in `web/` runs them in the
+browser with no server. `cpu_small` is a 100 MB download and runs on a laptop
+CPU; `gpu_small` will be about 350 MB, so from stage 1 the page should
+use WebGPU or the model should sit behind a small GPU server (`app/`).
+
 What stage 0 can and cannot show: it proves every step runs and that the text
 frontend works. It cannot clone unseen voices, because five speakers are far
 too few to learn what a voice is.

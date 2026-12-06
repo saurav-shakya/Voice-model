@@ -21,10 +21,20 @@ from .metrics import error_rates, speaker_similarity, transcribe
 BUCKETS = ["hi", "hinglish_roman", "hinglish_mixed", "en_in"]
 
 
-def score_system(bench: Path, system: str, jobs: list[dict]) -> dict:
+def similarity(bench: Path, job: dict, wav_path: Path) -> float:
+    wav, sr = sf.read(wav_path, dtype="float32", always_2d=True)
+    ref, ref_sr = sf.read(bench / job["ref_wav"], dtype="float32", always_2d=True)
+    return speaker_similarity(torch.from_numpy(wav).mean(1), sr, torch.from_numpy(ref).mean(1), ref_sr)
+
+
+def score_system(bench: Path, system: str, jobs: list[dict], redo_similarity: bool = False) -> dict:
     out = bench / "out" / system
     cache_file = out / "scores.json"
     scores = json.loads(cache_file.read_text()) if cache_file.exists() else {}
+    if redo_similarity:  # keep the cached transcripts, recompute only the speaker similarity
+        for job in jobs:
+            if job["id"] in scores and not scores[job["id"]].get("failed"):
+                scores[job["id"]]["sim"] = similarity(bench, job, out / job["wav"])
     timings = json.loads((out / "timings.json").read_text()) if (out / "timings.json").exists() else {}
     for job in jobs:
         wav_path = out / job["wav"]
@@ -36,9 +46,7 @@ def score_system(bench: Path, system: str, jobs: list[dict]) -> dict:
             continue
         hypothesis = transcribe(str(wav_path), job["bucket"])
         row = error_rates(job["text"], hypothesis, job["bucket"])
-        wav, sr = sf.read(wav_path, dtype="float32", always_2d=True)
-        ref, ref_sr = sf.read(bench / job["ref_wav"], dtype="float32", always_2d=True)
-        row["sim"] = speaker_similarity(torch.from_numpy(wav).mean(1), sr, torch.from_numpy(ref).mean(1), ref_sr)
+        row["sim"] = similarity(bench, job, wav_path)
         row["asr"] = hypothesis
         scores[job["id"]] = row
         cache_file.write_text(json.dumps(scores, ensure_ascii=False, indent=1))
@@ -87,10 +95,12 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--bench", required=True)
     ap.add_argument("--systems", nargs="+", required=True)
+    ap.add_argument("--redo-similarity", action="store_true",
+                    help="recompute speaker similarity for clips that are already scored")
     args = ap.parse_args()
     bench = Path(args.bench)
     jobs = json.loads((bench / "jobs.json").read_text(encoding="utf-8"))
-    summaries = {system: summarise(score_system(bench, system, jobs), jobs) for system in args.systems}
+    summaries = {system: summarise(score_system(bench, system, jobs, args.redo_similarity), jobs) for system in args.systems}
     (bench / "results.json").write_text(json.dumps(summaries, indent=1))
     text = table(summaries)
     (bench / "results.md").write_text(text + "\n")

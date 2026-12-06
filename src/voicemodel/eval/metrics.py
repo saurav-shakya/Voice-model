@@ -3,7 +3,9 @@
 * intelligibility - transcribe with Whisper and compare with the input text
   (word and character error rate);
 * speaker similarity - cosine similarity between speaker embeddings of the
-  reference clip and the output (WavLM speaker-verification model);
+  reference clip and the output (ECAPA-TDNN speaker-verification model; two
+  recordings of one speaker score about 0.7 or more, two different speakers
+  about 0.3 or less);
 * speed - real-time factor, measured by whoever generated the audio.
 
 Error rates for Hindi and Hinglish are computed on a script-neutral form:
@@ -72,16 +74,17 @@ def speaker_embedding(wav: torch.Tensor, sample_rate: int) -> torch.Tensor:
     import torchaudio
 
     if _SPK is None:
-        from transformers import Wav2Vec2FeatureExtractor, WavLMForXVector
+        from huggingface_hub import snapshot_download
+        from speechbrain.inference.speaker import EncoderClassifier
 
-        name = "microsoft/wavlm-base-plus-sv"
-        _SPK = (Wav2Vec2FeatureExtractor.from_pretrained(name), WavLMForXVector.from_pretrained(name).eval())
-    extractor, model = _SPK
+        # ECAPA-TDNN trained on VoxCeleb. (WavLM-base-plus-sv was tried first and
+        # scored two different men at 0.93, too close to the 0.97 of one speaker.)
+        source = snapshot_download("speechbrain/spkrec-ecapa-voxceleb")
+        _SPK = EncoderClassifier.from_hparams(source=source, savedir=source, run_opts={"device": "cpu"})
     if sample_rate != 16_000:
         wav = torchaudio.functional.resample(wav, sample_rate, 16_000)
-    inputs = extractor(wav.numpy(), sampling_rate=16_000, return_tensors="pt")
     with torch.no_grad():
-        emb = model(**inputs).embeddings[0]
+        emb = _SPK.encode_batch(wav[None]).squeeze()
     return torch.nn.functional.normalize(emb, dim=-1)
 
 
