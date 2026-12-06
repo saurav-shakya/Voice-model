@@ -27,6 +27,7 @@ class RotaryEmbedding(nn.Module):
         t = torch.arange(x.shape[-2], device=x.device, dtype=self.inv_freq.dtype)
         freqs = torch.outer(t, self.inv_freq)
         cos, sin = freqs.cos()[None, None], freqs.sin()[None, None]
+        cos, sin = cos.to(x.dtype), sin.to(x.dtype)   # keep half precision under autocast (attention needs one dtype)
         x1, x2 = x[..., 0::2], x[..., 1::2]
         return torch.stack((x1 * cos - x2 * sin, x1 * sin + x2 * cos), dim=-1).flatten(-2)
 
