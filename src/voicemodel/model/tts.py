@@ -19,9 +19,18 @@ import torch.nn.functional as F
 from torch import nn
 
 from ..audio import N_MELS
-from ..text import NUM_TAGS, VOCAB_SIZE
+from ..text import NUM_TAGS, VOCAB, VOCAB_SIZE
 from .mas import monotonic_alignment
 from .modules import ConvStack, TimestepEmbedding, Transformer, lengths_to_mask
+
+
+# At inference the model first "speaks" a comma and a space, and those frames are
+# cut off. Without this lead-in the first word comes out clipped or garbled,
+# because in training the leading silence of every clip is aligned to its
+# first character. Measured on 16 benchmark sentences at step 21,250:
+# character error rate 0.228 without, 0.155 with.
+LEAD_IN_IDS = (VOCAB.index(","), VOCAB.index(" "))
+LEAD_IN_KEEP_FRAMES = 8   # of the lead-in pause, this much stays in the output (85 ms)
 
 
 @dataclass
@@ -202,7 +211,8 @@ class VoiceModel(nn.Module):
     # ----------------------------------------------------------------- inference
     @torch.no_grad()
     def synthesize(self, ids, tags, ref_mel=None, ref_ids=None, ref_tags=None, steps: int = 16,
-                   guidance: float = 2.0, speed: float = 1.0, noise: float = 1.0) -> torch.Tensor:
+                   guidance: float = 2.0, speed: float = 1.0, noise: float = 1.0,
+                   lead_in: bool = True) -> torch.Tensor:
         """Generate normalised log-mel [frames, n_mels] for one utterance.
 
         ``ids``/``tags`` are the text to speak. ``ref_mel`` [frames, n_mels] is
@@ -219,6 +229,9 @@ class VoiceModel(nn.Module):
             n_ref = ref_mel.shape[0]
             style = self.prompt_encoder(one(ref_mel), torch.ones(1, n_ref, dtype=torch.bool, device=dev))
 
+        lead = torch.tensor(LEAD_IN_IDS if lead_in else (), dtype=ids.dtype, device=dev)
+        ids = torch.cat((lead, ids))
+        tags = torch.cat((torch.zeros(lead.shape[0], dtype=tags.dtype, device=dev), tags))
         if in_context:
             space = torch.tensor([1], device=dev)  # id of " " in the vocabulary
             all_ids = torch.cat((ref_ids, space, ids))
@@ -260,4 +273,8 @@ class VoiceModel(nn.Module):
                 v_null = self.decoder(x, torch.zeros_like(prompt), torch.zeros_like(text_frames), t, null_style, mask)
                 v = v + guidance * (v - v_null)
             x = x + (ts[i + 1] - ts[i]) * v
-        return x[0, n_ref:]
+        start = n_ref
+        if lead_in:  # drop the lead-in's frames, except a short pause before the first word
+            lead_end = int(durations[0, : n_ref_tokens + lead.shape[0]].sum())
+            start = max(n_ref, lead_end - LEAD_IN_KEEP_FRAMES)
+        return x[0, start:]

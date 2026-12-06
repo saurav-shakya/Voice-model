@@ -232,8 +232,12 @@ async function synthesizeChunk(chunk, ref, options, onStep) {
     const out = await (await loadSession("style")).run({ mel: new ort.Tensor("float32", ref.mel, [1, nRef, N_MELS]) });
     style = out.style.data;
   }
-  const ids = inContext ? [...ref.ids, meta.space_id, ...chunk.ids] : chunk.ids;
-  const tags = inContext ? [...ref.tags, 0, ...chunk.tags] : chunk.tags;
+  // The model first "speaks" a comma and a space, and those frames are cut off
+  // below; without this lead-in the first word comes out clipped.
+  const lead = meta.lead_in_ids || [];
+  const textIds = [...lead, ...chunk.ids], textTags = [...lead.map(() => 0), ...chunk.tags];
+  const ids = inContext ? [...ref.ids, meta.space_id, ...textIds] : textIds;
+  const tags = inContext ? [...ref.tags, 0, ...textTags] : textTags;
   const nRefTokens = inContext ? ref.ids.length + 1 : 0;
   const tokens = ids.length;
   const text = await (await loadSession("text")).run({
@@ -296,7 +300,13 @@ async function synthesizeChunk(chunk, ref, options, onStep) {
     }
     if (onStep) await onStep(step + 1, steps);
   }
-  return { mel: x.subarray(nRef * N_MELS), frames: total - nRef };
+  let start = nRef;
+  if (lead.length) {
+    let leadEnd = 0;
+    for (let i = 0; i < nRefTokens + lead.length; i++) leadEnd += durations[i];
+    start = Math.max(nRef, leadEnd - meta.lead_in_keep_frames);
+  }
+  return { mel: x.subarray(start * N_MELS), frames: total - start };
 }
 
 /** Text + optional reference -> Float32Array waveform at 24 kHz. */

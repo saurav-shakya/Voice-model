@@ -74,6 +74,12 @@ too few to learn what a voice is.
 4. **Real code-mixed audio.** OpenSLR 104 (90 h) and lecture data add natural
    switching, on top of the spelling augmentation.
 
+5. **Boundary tokens.** Every clip keeps 0.1 s of silence at each end, and the
+   aligner has to assign it to the first and last character, which blurs how
+   sentences start. Inference works around this by generating a short pause
+   first and cutting it off (character error rate 0.23 to 0.16 on a 16-sentence
+   check). The next training run should add explicit start and end tokens instead.
+
 ## Compute
 
 Measured: `cpu_small` trains at about 0.6 s per step on 3 CPU cores.

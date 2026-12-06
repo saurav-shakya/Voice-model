@@ -31,6 +31,7 @@ from torch import nn
 from .audio import HOP_LENGTH, MEL_MEAN, MEL_STD, N_FFT, N_MELS, SAMPLE_RATE, LogMel, load_vocoder
 from .infer import Voice
 from .model import VoiceModel
+from .model.tts import LEAD_IN_IDS, LEAD_IN_KEEP_FRAMES
 
 OPSET = 17
 
@@ -170,6 +171,8 @@ def export(checkpoint: str | Path, out_dir: str | Path) -> Path:
         "hop_length": HOP_LENGTH,
         "n_mels": N_MELS,
         "space_id": 1,
+        "lead_in_ids": list(LEAD_IN_IDS),
+        "lead_in_keep_frames": LEAD_IN_KEEP_FRAMES,
     }
     (out / "meta.json").write_text(json.dumps(meta))
     return out
