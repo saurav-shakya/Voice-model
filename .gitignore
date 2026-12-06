@@ -7,3 +7,5 @@ __pycache__/
 *.pt
 !checkpoints/*.pt
 *.npy
+# over GitHub's 100 MB limit; published on Hugging Face instead
+checkpoints/gpu_*.pt
