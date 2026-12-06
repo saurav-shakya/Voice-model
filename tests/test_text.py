@@ -109,3 +109,9 @@ def test_encode_round_trip_and_tags():
 def test_encode_drops_unknown_characters():
     ids, _ = encode("héllo 你好 wörld")
     assert decode(ids) == "hllo wrld"
+
+
+def test_numbers_follow_the_language_of_a_roman_sentence():
+    assert decode(encode("Kal subah 10 baje meeting hai, please time pe aa jaana.")[0]) == \
+        "kal subah das baje meeting hai, please time pe aa jaana."
+    assert normalize("Please send me 5 copies by Friday.") == "please send me five copies by friday."

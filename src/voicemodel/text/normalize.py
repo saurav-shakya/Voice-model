@@ -11,7 +11,7 @@ import re
 import unicodedata
 
 from .numbers import int_to_words, number_to_words
-from .script import is_devanagari
+from .script import EN, HI_ROM, is_devanagari, tag_words
 
 _DEVA_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 _PUNCT_MAP = str.maketrans({
@@ -69,17 +69,21 @@ def _ordinal_en(n: int) -> str:
     return int_to_words(n, "en") + "th"
 
 
+def _mostly_roman_hindi(text: str) -> bool:
+    tags = tag_words(re.findall(r"[A-Za-z']+", text))
+    return tags.count(HI_ROM) > tags.count(EN)
+
+
 def normalize(text: str, number_lang: str | None = None) -> str:
     """Return the spoken form of ``text``.
 
     ``number_lang`` (``"hi"`` or ``"en"``) forces the language digits are read
-    in. By default digits are read in Hindi when the sentence contains
-    Devanagari and in English otherwise, which matches how Roman-script
-    Hinglish is usually spoken ("meeting 5 baje" is left to the caller to
-    force with ``number_lang="hi"`` and is then written in Devanagari).
+    in. By default digits are read in Hindi when the text contains Devanagari
+    or is mostly romanised Hindi ("kal 5 baje" -> "kal पाँच baje"; the
+    tokenizer then spells the number in Roman too), and in English otherwise.
     """
     text = unicodedata.normalize("NFC", text).translate(_DEVA_DIGITS)
-    lang = number_lang or ("hi" if any(is_devanagari(c) for c in text) else "en")
+    lang = number_lang or ("hi" if any(is_devanagari(c) for c in text) or _mostly_roman_hindi(text) else "en")
     pick = 0 if lang == "hi" else 1
 
     text = _RE_ABBREV.sub(lambda m: _ABBREVIATIONS[m.group(1).lower()], text)
