@@ -119,8 +119,12 @@ def main() -> None:
     print(f"train={len(train_set)} clips / {len(train_loader)} batches, eval={len(eval_set)} clips", flush=True)
 
     use_amp = device.type == "cuda"
-    # Older GPUs (T4, P100) have no bfloat16; they get float16, which is what the scaler is for.
-    amp_dtype = torch.bfloat16 if use_amp and torch.cuda.is_bf16_supported() else torch.float16
+    # Older GPUs (T4, P100) have no native bfloat16 (PyTorch emulates it, slowly); they get float16,
+    # which is what the scaler is for. Native bfloat16 starts with compute capability 8 (A100, L4, ...).
+    native_bf16 = use_amp and torch.cuda.get_device_capability(device)[0] >= 8
+    amp_dtype = torch.bfloat16 if native_bf16 else torch.float16
+    if use_amp:
+        print(f"gpu={torch.cuda.get_device_name(device)} mixed precision={str(amp_dtype).split('.')[-1]}", flush=True)
     scaler = torch.amp.GradScaler(enabled=use_amp and amp_dtype == torch.float16)
     log = open(out / "log.jsonl", "a")
     started = time.time()
