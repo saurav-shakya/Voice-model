@@ -21,7 +21,7 @@ import json
 import os
 import shutil
 import time
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -182,7 +182,14 @@ def process_shard(name: str, remote: str, work: str) -> dict:
         writer.close()
     outputs = [str(t) for t in targets.values()]
     stats["speakers"] = sorted(stats["speakers"])
-    return {"name": name, "remote": remote, "outputs": outputs, "stats": stats}
+    result = {"name": name, "remote": remote, "outputs": outputs, "stats": stats}
+    # A finished shard leaves a note beside its files, so a restart uploads it instead of redoing it.
+    done = Path(work) / "out" / f"{name}-{shard}.done.json"
+    done.parent.mkdir(parents=True, exist_ok=True)
+    done.with_suffix(".tmp").write_text(json.dumps(result))
+    done.with_suffix(".tmp").rename(done)
+    result["done"] = str(done)
+    return result
 
 
 def main() -> None:
@@ -205,19 +212,32 @@ def main() -> None:
     api.create_repo(args.repo, repo_type="dataset", private=True, exist_ok=True)
     work = Path(args.work)
     work.mkdir(parents=True, exist_ok=True)
-    # Leftovers of an interrupted run were never recorded as done; they are rebuilt.
     shutil.rmtree(work / "download", ignore_errors=True)
-    shutil.rmtree(work / "out", ignore_errors=True)
     state_path = work / STATE
     state = json.loads(state_path.read_text()) if state_path.exists() else {}
+    # A shard an interrupted run finished but did not upload is kept (it has a .done.json note);
+    # any other file in out/ is half written and is rebuilt.
+    resumed: list[tuple[str, dict]] = []
+    keep: set[str] = set()
+    for done in sorted((work / "out").glob("*.done.json")):
+        result = json.loads(done.read_text())
+        key = f"{result['name']}:{result['remote']}"
+        if key not in state and all(os.path.exists(o) for o in result["outputs"]):
+            result["done"] = str(done)
+            resumed.append((key, result))
+            keep.update([*result["outputs"], str(done)])
+    for leftover in (work / "out").glob("*") if (work / "out").exists() else []:
+        if str(leftover) not in keep:
+            leftover.unlink()
+    resumed_keys = {key for key, _ in resumed}
     jobs = []
     for name in args.sources:
         src = SOURCES[name]
         shards = sorted(p.split(f"datasets/{src.repo}/", 1)[1] for p in fs.glob(f"datasets/{src.repo}/{src.files}"))
-        jobs += [(name, s) for s in shards[: args.limit] if f"{name}:{s}" not in state]
-    print(f"{len(jobs)} shards to process", flush=True)
+        jobs += [(name, s) for s in shards[: args.limit] if f"{name}:{s}" not in state and f"{name}:{s}" not in resumed_keys]
+    print(f"{len(jobs)} shards to process, {len(resumed)} finished ones to upload", flush=True)
 
-    pending: list[tuple[str, dict]] = []
+    pending: list[tuple[str, dict]] = list(resumed)
 
     def flush() -> None:
         if not pending:
@@ -235,25 +255,44 @@ def main() -> None:
         else:
             raise SystemExit("upload kept failing")
         for key, result in pending:
-            for p in result["outputs"]:
-                os.remove(p)
+            for p in [*result["outputs"], result.get("done")]:
+                if p and os.path.exists(p):
+                    os.remove(p)
             state[key] = {k: v for k, v in result["stats"].items()}
         state_path.write_text(json.dumps(state))
         pending.clear()
 
+    flush()   # shards finished by an earlier run but not uploaded
+
+    # Only `workers` shards are in flight at once and a new one starts only after the last finished
+    # shard is uploaded, so the disk holds at most about `workers` shards however slow the upload is.
+    queue = iter(jobs)
     with ProcessPoolExecutor(args.workers) as pool:
-        futures = {pool.submit(process_shard, name, remote, str(work)): f"{name}:{remote}" for name, remote in jobs}
-        for future in as_completed(futures):
-            try:
-                result = future.result()
-            except Exception as err:  # e.g. a dropped connection: skip, a later run retries the shard
-                print(f"{futures[future]}: failed ({type(err).__name__}: {err}); will retry on the next run", flush=True)
-                continue
-            s = result["stats"]
-            print(f"{futures[future]}: kept {s['kept']}, {s['seconds'] / 3600:.2f} h, "
-                  f"{len(s['speakers'])} speakers, rejected {s['rejected']}", flush=True)
-            pending.append((futures[future], result))
+        futures: dict = {}
+
+        def top_up() -> None:
+            while len(futures) < args.workers:
+                job = next(queue, None)
+                if job is None:
+                    return
+                futures[pool.submit(process_shard, job[0], job[1], str(work))] = f"{job[0]}:{job[1]}"
+
+        top_up()
+        while futures:
+            finished, _ = wait(futures, return_when=FIRST_COMPLETED)
+            for future in finished:
+                key = futures.pop(future)
+                try:
+                    result = future.result()
+                except Exception as err:  # e.g. a dropped connection: skip, a later run retries the shard
+                    print(f"{key}: failed ({type(err).__name__}: {err}); will retry on the next run", flush=True)
+                    continue
+                s = result["stats"]
+                print(f"{key}: kept {s['kept']}, {s['seconds'] / 3600:.2f} h, "
+                      f"{len(s['speakers'])} speakers, rejected {s['rejected']}", flush=True)
+                pending.append((key, result))
             flush()   # upload each shard as soon as it is done, so a restart loses little
+            top_up()
     flush()
 
     totals: dict[str, dict] = {}
