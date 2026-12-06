@@ -1,0 +1,28 @@
+# Copies the checkpoint, the ONNX graphs and the model card to Hugging Face.
+# Needs a repository secret named HF_TOKEN (a Hugging Face token with write access).
+# Run it from the Actions tab: "Publish weights to Hugging Face" -> "Run workflow".
+name: Publish weights to Hugging Face
+
+on:
+  workflow_dispatch:
+    inputs:
+      model_repo:
+        description: Hugging Face model repository
+        default: sauravssss/voice-model
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install huggingface_hub
+      - run: python scripts/publish_hf.py weights --model-repo "$MODEL_REPO"
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          MODEL_REPO: ${{ inputs.model_repo }}

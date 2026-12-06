@@ -20,7 +20,7 @@ script) and **Indian English**, built from scratch. Give it a few seconds of a
 voice and a sentence; it speaks the sentence in that voice.
 
 This is the first, deliberately small checkpoint: 8.6 million parameters,
-trained on a 4-core CPU for about nine hours on 34 hours of speech from five
+trained on a 4-core CPU for under six hours on 34 hours of speech from five
 speakers. It exists to prove the whole system end to end. It is intelligible
 but not yet natural, and it clones the voices it trained on far better than
 new ones. The same code trains the 70M and 211M configurations on a GPU.
@@ -68,9 +68,6 @@ speaker embeddings of output and reference (higher is better); for scale, two
 real recordings of one speaker average 0.71 and two different speakers 0.15.
 
 <!-- results:start -->
-| Model | Size | Hindi | Hinglish (Roman) | Hinglish (mixed) | Indian English | Similarity: trained voices | Similarity: new voices | Speed vs real time, 4 CPU cores |
-|---|---|---|---|---|---|---|---|---|
-| F5-Hindi | 151M | 8% | 79% | 47% | 87% | 0.94 | 0.93 | 32.8x slower |
 <!-- results:end -->
 
 Read these with care: 40 sentences is a small test, an automatic recogniser is
