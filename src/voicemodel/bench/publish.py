@@ -20,8 +20,10 @@ from pathlib import Path
 from ..eval.score import summarise
 
 SYSTEMS = {
-    "ours": {"name": "Kantha (this project)", "size": "8.6M", "licence": "MIT",
-             "url": "https://github.com/saurav-shakya/Voice-model"},
+    "ours": {"name": "Kantha 8.6M (browser model)", "size": "8.6M", "licence": "MIT",
+             "url": "https://huggingface.co/sauravssss/voice-model/blob/main/cpu_small.pt"},
+    "ours_70m": {"name": "Kantha 70M", "size": "70M", "licence": "MIT",
+                 "url": "https://huggingface.co/sauravssss/voice-model/blob/main/gpu_small.pt"},
     "f5_hindi": {"name": "F5-Hindi", "size": "151M", "licence": "CC BY 4.0",
                  "url": "https://huggingface.co/SPRINGLab/F5-Hindi-24KHz"},
     "chatterbox": {"name": "Chatterbox Multilingual", "size": "0.5B", "licence": "MIT",
