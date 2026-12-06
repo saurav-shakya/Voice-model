@@ -59,8 +59,10 @@ class Voice:
               number_lang: str | None = None) -> torch.Tensor:
         """Speak ``text`` in the voice of ``ref_wav`` (a 24 kHz waveform or a file path).
 
-        Giving ``ref_text`` (what the reference says) copies the voice much more
-        closely. Returns a mono waveform at 24 kHz.
+        Without ``ref_text`` the voice comes from a style vector of the reference.
+        With it (what the reference says) the model also continues from the
+        recording itself; on the small CPU checkpoint that was slower and no more
+        accurate. Returns a mono waveform at 24 kHz.
         """
         if seed is not None:
             torch.manual_seed(seed)
@@ -94,7 +96,7 @@ def main() -> None:
     ap.add_argument("--ckpt", required=True, help="checkpoint file, or a Hugging Face repo id")
     ap.add_argument("--text", required=True)
     ap.add_argument("--ref", help="reference audio of the voice to clone")
-    ap.add_argument("--ref-text", help="transcript of the reference (improves similarity)")
+    ap.add_argument("--ref-text", help="transcript of the reference: continue from the recording instead of using its style vector alone")
     ap.add_argument("--out", default="out.wav")
     ap.add_argument("--steps", type=int, default=16)
     ap.add_argument("--guidance", type=float, default=2.0)

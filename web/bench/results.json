@@ -1,0 +1,1262 @@
+{
+ "systems": [
+  {
+   "id": "ours",
+   "name": "Voice-model (this project)",
+   "size": "8.6M",
+   "licence": "this repository",
+   "url": "https://github.com/saurav-shakya/Voice-model",
+   "has_audio": true,
+   "summary": {
+    "n": 40,
+    "failed": 0,
+    "cer_hi": 0.15915391779101593,
+    "wer_hi": 0.3893706293706294,
+    "cer_hinglish_roman": 0.21626709503146524,
+    "wer_hinglish_roman": 0.465014985014985,
+    "cer_hinglish_mixed": 0.24257422709089646,
+    "wer_hinglish_mixed": 0.5446464646464646,
+    "cer_en_in": 0.07742444964177791,
+    "wer_en_in": 0.11775252525252525,
+    "cer_all": 0.17385492238878889,
+    "sim_seen": 0.5852647796273232,
+    "sim_unseen": 0.21132049579173326,
+    "rtf": 0.13626563173781803
+   }
+  },
+  {
+   "id": "f5_hindi",
+   "name": "F5-Hindi",
+   "size": "151M",
+   "licence": "CC BY 4.0",
+   "url": "https://huggingface.co/SPRINGLab/F5-Hindi-24KHz",
+   "has_audio": true,
+   "summary": {
+    "n": 40,
+    "failed": 0,
+    "cer_hi": 0.07557579836430758,
+    "wer_hi": 0.1312878787878788,
+    "cer_hinglish_roman": 0.7899540858167947,
+    "wer_hinglish_roman": 0.9928571428571429,
+    "cer_hinglish_mixed": 0.46586035667168985,
+    "wer_hinglish_mixed": 0.5203246753246753,
+    "cer_en_in": 0.8687739046932847,
+    "wer_en_in": 1.0,
+    "cer_all": 0.5500410363865192,
+    "sim_seen": 0.6832858741283416,
+    "sim_unseen": 0.3926884144544601,
+    "rtf": 6.4983788791107
+   }
+  },
+  {
+   "id": "chatterbox",
+   "name": "Chatterbox Multilingual",
+   "size": "0.5B",
+   "licence": "MIT",
+   "url": "https://huggingface.co/ResembleAI/chatterbox",
+   "has_audio": true,
+   "summary": {
+    "n": 40,
+    "failed": 0,
+    "cer_hi": 0.039659195876694024,
+    "wer_hi": 0.11892968142968144,
+    "cer_hinglish_roman": 0.15457250136873335,
+    "wer_hinglish_roman": 0.3895210345210345,
+    "cer_hinglish_mixed": 0.09798116813639218,
+    "wer_hinglish_mixed": 0.19818181818181818,
+    "cer_en_in": 0.02153846153846154,
+    "wer_en_in": 0.02727272727272727,
+    "cer_all": 0.07843783173007027,
+    "sim_seen": 0.7827099084854126,
+    "sim_unseen": 0.7292154997587204,
+    "rtf": 2.8578125000000005
+   }
+  },
+  {
+   "id": "xtts_v2",
+   "name": "XTTS-v2",
+   "size": "0.47B",
+   "licence": "Coqui CPML (non-commercial)",
+   "url": "https://huggingface.co/coqui/XTTS-v2",
+   "has_audio": false,
+   "summary": {
+    "n": 40,
+    "failed": 0,
+    "cer_hi": 0.086787273139101,
+    "wer_hi": 0.1505011655011655,
+    "cer_hinglish_roman": 0.31286152205698203,
+    "wer_hinglish_roman": 0.623937173937174,
+    "cer_hinglish_mixed": 0.3962527155562242,
+    "wer_hinglish_mixed": 0.5113131313131313,
+    "cer_en_in": 0.025242165242165243,
+    "wer_en_in": 0.03727272727272727,
+    "cer_all": 0.20528591899861812,
+    "sim_seen": 0.7143345594406127,
+    "sim_unseen": 0.6400025799870491,
+    "rtf": 1.068481497235219
+   }
+  }
+ ],
+ "clips": [
+  {
+   "id": "hi_00",
+   "bucket": "hi",
+   "text": "नमस्ते, आप कैसे हैं? मुझे आपसे मिलकर बहुत खुशी हुई।",
+   "voice": "seen_hi_female",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.23529411764705882,
+     "sim": 0.7023049592971802,
+     "heard": "आप कैसे हैं मुझे आते मेल कर बहुत खुशी हुई"
+    },
+    "f5_hindi": {
+     "cer": 0.0196078431372549,
+     "sim": 0.8351820707321167,
+     "heard": "नमस्ते आप कैसे हैं मुझे आप से मिलकर बहुत खुशी हुई"
+    },
+    "chatterbox": {
+     "cer": 0.0196078431372549,
+     "sim": 0.7952138185501099,
+     "heard": "नमस्ते, आप कैसे हैं? मुझे आप से मिलकर बहुत खुशी हुई."
+    },
+    "xtts_v2": {
+     "cer": 0.0196078431372549,
+     "sim": 0.7153401970863342,
+     "heard": "नमस्ते, आप कैसे हैं? मुझे आप से मिलकर बहुत खुशी हुई."
+    }
+   }
+  },
+  {
+   "id": "hi_01",
+   "bucket": "hi",
+   "text": "आज मौसम बहुत सुहावना है, चलो कहीं घूमने चलते हैं।",
+   "voice": "seen_hi_male",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.24,
+     "sim": 0.6729601621627808,
+     "heard": "आस्माँसा बहुत सुहाना है जो कहीं भूमें चरते हैं."
+    },
+    "f5_hindi": {
+     "cer": 0.0,
+     "sim": 0.7812230587005615,
+     "heard": "आज मौसम बहुत सुहावना है, चलो कहीं घूमने चलते हैं।"
+    },
+    "chatterbox": {
+     "cer": 0.04,
+     "sim": 0.8164100646972656,
+     "heard": "आज मौसम बहुत सुहावना है, चलो कहीं खुणने चलते हैं।"
+    },
+    "xtts_v2": {
+     "cer": 0.02,
+     "sim": 0.7680087089538574,
+     "heard": "आज मौसम बहुत सुहावना है, चलो तहीं घूमने चलते हैं."
+    }
+   }
+  },
+  {
+   "id": "hi_02",
+   "bucket": "hi",
+   "text": "कृपया अपना नाम और फ़ोन नंबर बताइए, ताकि हम आपसे संपर्क कर सकें।",
+   "voice": "unseen_hi_male",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.25,
+     "sim": 0.26406770944595337,
+     "heard": "तो टेर अपना नाम और फोर्म नमबर बगए ताकि हम आपसे सब्वाइब कर सकें."
+    },
+    "f5_hindi": {
+     "cer": 0.0,
+     "sim": 0.4026426672935486,
+     "heard": "क्रिपया अपना नाम और फोन नंबर बताईए, ताकि हम आपसे संपर्क कर सकें."
+    },
+    "chatterbox": {
+     "cer": 0.046875,
+     "sim": 0.799744725227356,
+     "heard": "किरपिया अपना नाम और फोन नमबर बताईए ताकि हम आपसे संपर्क कर सकें"
+    },
+    "xtts_v2": {
+     "cer": 0.0625,
+     "sim": 0.8141369819641113,
+     "heard": "इर्पिया अपना नाम और फोन नंबर बताईए ताकि हम आप से संपर्क कर सकें."
+    }
+   }
+  },
+  {
+   "id": "hi_03",
+   "bucket": "hi",
+   "text": "भारत एक विशाल देश है, जहाँ अनेक भाषाएँ बोली जाती हैं।",
+   "voice": "unseen_en_speaker",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.1509433962264151,
+     "sim": 0.32445859909057617,
+     "heard": "हर एक विशार देश है जहां अने भाशायन बोली जाते हैं"
+    },
+    "f5_hindi": {
+     "cer": 0.3584905660377358,
+     "sim": 0.47680366039276123,
+     "heard": "तो जो अदिवहतर भारत एक विशाल देश है जहां अनिक भाषाय बोली जाती हैं"
+    },
+    "chatterbox": {
+     "cer": 0.03773584905660377,
+     "sim": 0.6700744032859802,
+     "heard": "भारत एक विशाल देश है जहां अनेक भाशाएं मोरी जाती हैं।"
+    },
+    "xtts_v2": {
+     "cer": 0.0,
+     "sim": 0.6143758893013,
+     "heard": "भारत एक विशाल देश है जहां अनेक भाशाएं बोली जाती हैं।"
+    }
+   }
+  },
+  {
+   "id": "hi_04",
+   "bucket": "hi",
+   "text": "आपका ऑर्डर कल शाम तक आपके घर पहुँच जाएगा।",
+   "voice": "seen_hi_female",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.13043478260869565,
+     "sim": 0.6150712966918945,
+     "heard": "आपका अर्डर कर शाम तक आपकी धर पहुंच जाये था."
+    },
+    "f5_hindi": {
+     "cer": 0.0,
+     "sim": 0.8004870414733887,
+     "heard": "आपका ओर्डर कल शाम तक आपके घर पहुँच जाएगा"
+    },
+    "chatterbox": {
+     "cer": 0.043478260869565216,
+     "sim": 0.7671968936920166,
+     "heard": "आपका order कल शान तक आपके घर पहुंच जाएगा"
+    },
+    "xtts_v2": {
+     "cer": 0.0,
+     "sim": 0.7872793674468994,
+     "heard": "आपका ओर्डर कल शाम तक आपके घर पहुँच जाएगा."
+    }
+   }
+  },
+  {
+   "id": "hi_05",
+   "bucket": "hi",
+   "text": "क्या आप मुझे रेलवे स्टेशन का रास्ता बता सकते हैं?",
+   "voice": "seen_hi_male",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.02127659574468085,
+     "sim": 0.6758701801300049,
+     "heard": "क्या आप मुझे रेले स्टेशन का रास्ता बता सकते हैं?"
+    },
+    "f5_hindi": {
+     "cer": 0.1276595744680851,
+     "sim": 0.7752825021743774,
+     "heard": "क्या आप मुझे railway station का रास्ता बता सकते हैं?"
+    },
+    "chatterbox": {
+     "cer": 0.1276595744680851,
+     "sim": 0.8034418821334839,
+     "heard": "क्या आप मुझे railway station का रास्ता बता सकते हैं?"
+    },
+    "xtts_v2": {
+     "cer": 0.1702127659574468,
+     "sim": 0.7586731910705566,
+     "heard": "क्या आप मुझे Real Way Station का रास्ता बता सकते हैं?"
+    }
+   }
+  },
+  {
+   "id": "hi_06",
+   "bucket": "hi",
+   "text": "इस महीने बिजली का बिल दो हज़ार पाँच सौ रुपये आया है।",
+   "voice": "unseen_hi_male",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.09615384615384616,
+     "sim": 0.19507794082164764,
+     "heard": "इस नहींने बिजी का बिल 2500 रुपेया है."
+    },
+    "f5_hindi": {
+     "cer": 0.019230769230769232,
+     "sim": 0.5355526208877563,
+     "heard": "इस महीने बिजली का बिल 2500 रुपे आया है"
+    },
+    "chatterbox": {
+     "cer": 0.019230769230769232,
+     "sim": 0.7341874241828918,
+     "heard": "इस महीने बिजली का बिल 2500 रुपया आया है"
+    },
+    "xtts_v2": {
+     "cer": 0.019230769230769232,
+     "sim": 0.7740541696548462,
+     "heard": "इस महीने बिजली का बिल 2500 रुपए आया है."
+    }
+   }
+  },
+  {
+   "id": "hi_07",
+   "bucket": "hi",
+   "text": "मेहनत करने वालों की कभी हार नहीं होती।",
+   "voice": "unseen_en_speaker",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.1794871794871795,
+     "sim": 0.32565319538116455,
+     "heard": "मनिदर करने वालों की कभी हार नहीं हो भी."
+    },
+    "f5_hindi": {
+     "cer": 0.23076923076923078,
+     "sim": 0.513190746307373,
+     "heard": "ए जो लग मेहनत करने वालों की कभी हार नहीं होती"
+    },
+    "chatterbox": {
+     "cer": 0.02564102564102564,
+     "sim": 0.6336668729782104,
+     "heard": "मेहनत करने वालों के कभी हार नहीं होती"
+    },
+    "xtts_v2": {
+     "cer": 0.0,
+     "sim": 0.6028449535369873,
+     "heard": "मेहनत करने वालों की कभी हार नहीं होती."
+    }
+   }
+  },
+  {
+   "id": "hi_08",
+   "bucket": "hi",
+   "text": "डॉक्टर ने कहा है कि रोज़ सुबह आधा घंटा टहलना चाहिए।",
+   "voice": "seen_hi_female",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.21818181818181817,
+     "sim": 0.6055585741996765,
+     "heard": "अप्तर ने कहा है कि रोज सुबा आर्ध्रता तैलना चाहिए।"
+    },
+    "f5_hindi": {
+     "cer": 0.0,
+     "sim": 0.7993873357772827,
+     "heard": "डॉक्टर ने कहा है कि रोज सुबह आधा घंटा टहलना चाहिए"
+    },
+    "chatterbox": {
+     "cer": 0.03636363636363636,
+     "sim": 0.8233312368392944,
+     "heard": "डॉक्टर ने कहा है कि रोज सुबै आधा घंटा तहलना चाहिए।"
+    },
+    "xtts_v2": {
+     "cer": 0.01818181818181818,
+     "sim": 0.7786843776702881,
+     "heard": "डॉक्टर ने कहा है कि रोज सुभा आधा घंटा तहलना चाहिए."
+    }
+   }
+  },
+  {
+   "id": "hi_09",
+   "bucket": "hi",
+   "text": "बच्चों को कहानियाँ सुनना बहुत पसंद होता है।",
+   "voice": "seen_hi_male",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.06976744186046512,
+     "sim": 0.6513274908065796,
+     "heard": "अदलों को कहानियां सुनना बहुत पसंद होता है"
+    },
+    "f5_hindi": {
+     "cer": 0.0,
+     "sim": 0.8204100728034973,
+     "heard": "बच्चों को कहानिया सुनना बहुत पसंद होता है"
+    },
+    "chatterbox": {
+     "cer": 0.0,
+     "sim": 0.7254197597503662,
+     "heard": "बच्चों को कहानिया सुनना बहुत पसंद होता है."
+    },
+    "xtts_v2": {
+     "cer": 0.5581395348837209,
+     "sim": 0.7590943574905396,
+     "heard": "बच्चों को कहानिया सुनना बहुत पसंद होता है। देशी अमकरी डभूत कहे।"
+    }
+   }
+  },
+  {
+   "id": "hinglish_roman_00",
+   "bucket": "hinglish_roman",
+   "text": "kal subah meeting hai, please time pe aa jana.",
+   "voice": "unseen_hi_male",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.2682926829268293,
+     "sim": 0.20847024023532867,
+     "heard": "तब सुबह मीटिंग है, पीस टाइम किया जाना."
+    },
+    "f5_hindi": {
+     "cer": 0.8780487804878049,
+     "sim": 0.3092835545539856,
+     "heard": "मावज्या"
+    },
+    "chatterbox": {
+     "cer": 0.17073170731707318,
+     "sim": 0.820195198059082,
+     "heard": "काल सुबा मीटिंग हाई, प्लीज टाइम पे आ जाना"
+    },
+    "xtts_v2": {
+     "cer": 0.4634146341463415,
+     "sim": 0.7772351503372192,
+     "heard": "खाल सुबा में तींगाई, प्लीज थाइमो, फे आजाना, एक है?"
+    }
+   }
+  },
+  {
+   "id": "hinglish_roman_01",
+   "bucket": "hinglish_roman",
+   "text": "mujhe lagta hai ki yeh plan kaafi accha hai, lekin budget thoda zyada hai.",
+   "voice": "unseen_en_speaker",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.1935483870967742,
+     "sim": 0.2823840379714966,
+     "heard": "उजे लगता है कि ये ब्राम काफी आचा है, लिकिन बोदेट पूना ज्यारा है."
+    },
+    "f5_hindi": {
+     "cer": 0.7258064516129032,
+     "sim": 0.38653114438056946,
+     "heard": "बहरी उरूद दलील नहरी मिला लदीन लाग्या निकाह हुई है"
+    },
+    "chatterbox": {
+     "cer": 0.12903225806451613,
+     "sim": 0.7128250598907471,
+     "heard": "मुझे लागता हाई किये, प्लान काफी आचा हाई, लेकिन बजट थोड़ा जाइदा हाई."
+    },
+    "xtts_v2": {
+     "cer": 0.11290322580645161,
+     "sim": 0.5776954889297485,
+     "heard": "मुझे लगता है कि ये प्रण काफी आच्छा है, लिकिन बुझे थुदा ज्यादा है."
+    }
+   }
+  },
+  {
+   "id": "hinglish_roman_02",
+   "bucket": "hinglish_roman",
+   "text": "aapka order confirm ho gaya hai, delivery do din mein ho jayegi.",
+   "voice": "seen_hi_female",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.0,
+     "sim": 0.6407454013824463,
+     "heard": "आपका order confirm हो गया है, delivery दो दिन में हो जाएगी."
+    },
+    "f5_hindi": {
+     "cer": 0.8620689655172413,
+     "sim": 0.578740119934082,
+     "heard": "और मुलका अगनगगा"
+    },
+    "chatterbox": {
+     "cer": 0.08620689655172414,
+     "sim": 0.819969892501831,
+     "heard": "आपका order confirm हो, गाया हाई, delivery डूदिन्ट माइन हो जायेगी."
+    },
+    "xtts_v2": {
+     "cer": 0.06896551724137931,
+     "sim": 0.7728027105331421,
+     "heard": "आपका order confirm हो गाया है, देरी भेरी दो दिन में हो जाएगी."
+    }
+   }
+  },
+  {
+   "id": "hinglish_roman_03",
+   "bucket": "hinglish_roman",
+   "text": "bhai, weekend pe movie dekhne chalein kya?",
+   "voice": "seen_hi_male",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.2647058823529412,
+     "sim": 0.6841941475868225,
+     "heard": "वीकेंड पीमोवे दीखने चले का"
+    },
+    "f5_hindi": {
+     "cer": 0.7941176470588235,
+     "sim": 0.4373689889907837,
+     "heard": "और बहुत अदल अगया"
+    },
+    "chatterbox": {
+     "cer": 0.17647058823529413,
+     "sim": 0.6602584719657898,
+     "heard": "भाई, वीकेंड पे मुवी देखने चाला हैं क्या?"
+    },
+    "xtts_v2": {
+     "cer": 0.3235294117647059,
+     "sim": 0.6489204168319702,
+     "heard": "भाई, वीगेंद पे मूवी, डिखनी शाराएंग, क्या?"
+    }
+   }
+  },
+  {
+   "id": "hinglish_roman_04",
+   "bucket": "hinglish_roman",
+   "text": "main abhi office mein hoon, thodi der mein call karta hoon.",
+   "voice": "unseen_hi_male",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.15555555555555556,
+     "sim": 0.18935054540634155,
+     "heard": "मैं अधी ओफिस में हूँ, छोड़ी दिर में कॉल करता हूँ."
+    },
+    "f5_hindi": {
+     "cer": 0.7333333333333333,
+     "sim": 0.4571300148963928,
+     "heard": "मेले अब ही होगा लग्या"
+    },
+    "chatterbox": {
+     "cer": 0.17777777777777778,
+     "sim": 0.7307485938072205,
+     "heard": "मैन अब आफिस मैन हून, थोडी दर मैन काल कार्टा हून."
+    },
+    "xtts_v2": {
+     "cer": 0.3333333333333333,
+     "sim": 0.6970410346984863,
+     "heard": "माइन अपी अफिस मैन होन, तो दीदर मैन कोल खार्दा होन."
+    }
+   }
+  },
+  {
+   "id": "hinglish_roman_05",
+   "bucket": "hinglish_roman",
+   "text": "kya aap mujhe apna email address bhej sakte hain?",
+   "voice": "unseen_en_speaker",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.05,
+     "sim": 0.2849612236022949,
+     "heard": "क्या आप मुझे अपना email address बीच सकते हैं?"
+    },
+    "f5_hindi": {
+     "cer": 0.725,
+     "sim": 0.30070310831069946,
+     "heard": "बली उरूल दरीर निहरी मी लगे हो"
+    },
+    "chatterbox": {
+     "cer": 0.05,
+     "sim": 0.7194792032241821,
+     "heard": "क्या आप मुझे अपना email address भेज साक्तहाईन?"
+    },
+    "xtts_v2": {
+     "cer": 0.125,
+     "sim": 0.6345970630645752,
+     "heard": "क्या आप मुझे अपना इमेल अधरित पे सकते हाईन।"
+    }
+   }
+  },
+  {
+   "id": "hinglish_roman_06",
+   "bucket": "hinglish_roman",
+   "text": "is app ko download karna bahut easy hai, bas link pe click karo.",
+   "voice": "seen_hi_female",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.2833333333333333,
+     "sim": 0.6724827289581299,
+     "heard": "थे टैप को दाउनलोड करना बहुत इसी है बास लीम्टी किक करो"
+    },
+    "f5_hindi": {
+     "cer": 0.8,
+     "sim": 0.5242671966552734,
+     "heard": "दभागर हवगः अनगगा"
+    },
+    "chatterbox": {
+     "cer": 0.16666666666666666,
+     "sim": 0.8522614240646362,
+     "heard": "इस आप को डाउनलोड कार्णा बाहुट इजी हाई बास लिंक पकलिक कारो"
+    },
+    "xtts_v2": {
+     "cer": 0.38333333333333336,
+     "sim": 0.7637129426002502,
+     "heard": "इधापको दाउन्लोद खारना बहत इजी हाई बक्तिम्पे क्लिक करो हरो."
+    }
+   }
+  },
+  {
+   "id": "hinglish_roman_07",
+   "bucket": "hinglish_roman",
+   "text": "aaj traffic bahut zyada tha, isliye main late ho gaya.",
+   "voice": "seen_hi_male",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.10638297872340426,
+     "sim": 0.7179188132286072,
+     "heard": "आत्राफीट बहुत ज्यादा था, इसलिए मैं लेट हो गया."
+    },
+    "f5_hindi": {
+     "cer": 0.8297872340425532,
+     "sim": 0.5359481573104858,
+     "heard": "और हवगगहर है"
+    },
+    "chatterbox": {
+     "cer": 0.10638297872340426,
+     "sim": 0.8470511436462402,
+     "heard": "आज ट्राफिक बाहुत जाइदा था, इसलिए मेन लेट हो गाया."
+    },
+    "xtts_v2": {
+     "cer": 0.1276595744680851,
+     "sim": 0.754228949546814,
+     "heard": "आज ट्रफिक बहुत जादा था, इश्टिये माइन लात्तु हु गाया."
+    }
+   }
+  },
+  {
+   "id": "hinglish_roman_08",
+   "bucket": "hinglish_roman",
+   "text": "payment successful hai, aapko ek confirmation message mil jayega.",
+   "voice": "unseen_hi_male",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.5789473684210527,
+     "sim": 0.2556997239589691,
+     "heard": "आपको एक कमफर्मेशन मेसेज मिल जाएदा"
+    },
+    "f5_hindi": {
+     "cer": 0.7894736842105263,
+     "sim": 0.40143898129463196,
+     "heard": "मेरा अबेर वह गयला"
+    },
+    "chatterbox": {
+     "cer": 0.3157894736842105,
+     "sim": 0.8407885432243347,
+     "heard": "पाइमेंट सक्सेस्फुल हाई आपको एक कमफिरमेशन मेसेज मिर जाएगे।"
+    },
+    "xtts_v2": {
+     "cer": 1.0,
+     "sim": 0.6947472095489502,
+     "heard": "फेमन दून को उन्मारन ते याई आपको एक कुंफिर्मेशन में सागे मिल जाये गाताओ, दाली गोर्टे क्यांदों साथ तरुज़ा कर लेगा के, आग के त्यमी दिये."
+    }
+   }
+  },
+  {
+   "id": "hinglish_roman_09",
+   "bucket": "hinglish_roman",
+   "text": "yaar, yeh phone ka camera bahut hi amazing hai.",
+   "voice": "unseen_en_speaker",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.2619047619047619,
+     "sim": 0.285078227519989,
+     "heard": "याद ये फूम के केमर बहुत ही अमजिंग है"
+    },
+    "f5_hindi": {
+     "cer": 0.7619047619047619,
+     "sim": 0.3508034348487854,
+     "heard": "मुझे बहुतर ये जनीरी में लगया।"
+    },
+    "chatterbox": {
+     "cer": 0.16666666666666666,
+     "sim": 0.7703148126602173,
+     "heard": "यार, ये फोन का कामरा बहुत है, अमेजिंग है."
+    },
+    "xtts_v2": {
+     "cer": 0.19047619047619047,
+     "sim": 0.6479858160018921,
+     "heard": "यार ये फोन का कामेरा बाहुत ही अमाजी नए।"
+    }
+   }
+  },
+  {
+   "id": "hinglish_mixed_00",
+   "bucket": "hinglish_mixed",
+   "text": "कल सुबह दस बजे meeting है, please time पर आ जाना।",
+   "voice": "seen_hi_female",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.1568627450980392,
+     "sim": 0.6297943592071533,
+     "heard": "कल सुबह दस बजी मीटिंग है, केस ताइम पर आजाना."
+    },
+    "f5_hindi": {
+     "cer": 0.5294117647058824,
+     "sim": 0.7201504707336426,
+     "heard": "दस बजे का है और फो अपर आ जाना"
+    },
+    "chatterbox": {
+     "cer": 0.11764705882352941,
+     "sim": 0.7997040152549744,
+     "heard": "कल सुबह दस बजे मीटिंग है प्लीज टाइम पर आ जाना"
+    },
+    "xtts_v2": {
+     "cer": 0.19607843137254902,
+     "sim": 0.7061030864715576,
+     "heard": "कल सुबह दस बजे में तीन है, प्लीज थाइम पर आ जाना."
+    }
+   }
+  },
+  {
+   "id": "hinglish_mixed_01",
+   "bucket": "hinglish_mixed",
+   "text": "मैंने अपना laptop repair के लिए service center में दिया है।",
+   "voice": "seen_hi_male",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.17543859649122806,
+     "sim": 0.6776508092880249,
+     "heard": "मैंने अपना लट अप रिपैर के लिए सर्वाइस सेंटर में दिया है।"
+    },
+    "f5_hindi": {
+     "cer": 0.42105263157894735,
+     "sim": 0.7135268449783325,
+     "heard": "मैंने अपना विहके के लिए वो है हमें दिया है"
+    },
+    "chatterbox": {
+     "cer": 0.12280701754385964,
+     "sim": 0.7881628274917603,
+     "heard": "मैंने अपना लैप्टॉप रिपेर के लिए सर्विस सेंटर में दिया है."
+    },
+    "xtts_v2": {
+     "cer": 0.10526315789473684,
+     "sim": 0.7192578911781311,
+     "heard": "मैंने अपना लाप्तुप रेपेर के लिए सर्विस सेंटर में दिया है।"
+    }
+   }
+  },
+  {
+   "id": "hinglish_mixed_02",
+   "bucket": "hinglish_mixed",
+   "text": "आपका account successfully verify हो गया है।",
+   "voice": "unseen_hi_male",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.5384615384615384,
+     "sim": 0.114964559674263,
+     "heard": "आपका का जाउंट साबसे स्ट्वी विल्ट फॉर्फोर बया है."
+    },
+    "f5_hindi": {
+     "cer": 0.6410256410256411,
+     "sim": 0.3451443314552307,
+     "heard": "और अगे हो गया है"
+    },
+    "chatterbox": {
+     "cer": 0.0,
+     "sim": 0.8104249835014343,
+     "heard": "आपका account successfully verify हो गया है"
+    },
+    "xtts_v2": {
+     "cer": 1.0,
+     "sim": 0.7775360345840454,
+     "heard": "आपका अर्गोंतान नुए और को नुगाए दार्ग के एकतान खर्त्रान नमत कान सुते सुली वेरिफाई हो गया है।"
+    }
+   }
+  },
+  {
+   "id": "hinglish_mixed_03",
+   "bucket": "hinglish_mixed",
+   "text": "इस weekend हम लोग road trip पर जा रहे हैं।",
+   "voice": "unseen_en_speaker",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.11904761904761904,
+     "sim": 0.22594377398490906,
+     "heard": "इस वीकेंड फुन लोग डोट ट्रिप पर जा रहे हैं।"
+    },
+    "f5_hindi": {
+     "cer": 0.8333333333333334,
+     "sim": 0.4250829219818115,
+     "heard": "देहां खगद जा रहे हैं, इस लम्मे हम लोग हमलों पर जा रहे हैं."
+    },
+    "chatterbox": {
+     "cer": 0.0,
+     "sim": 0.7140425443649292,
+     "heard": "इस weekend हम लोग road trip पर जा रहे हैं।"
+    },
+    "xtts_v2": {
+     "cer": 1.0,
+     "sim": 0.689376175403595,
+     "heard": "इस वीकेंड हम लोग रोध त्रीप पर जा रहे हैं। जाज अंग नहीं फोड जंग अको रोध त्रीप पर जा रहे हैं।"
+    }
+   }
+  },
+  {
+   "id": "hinglish_mixed_04",
+   "bucket": "hinglish_mixed",
+   "text": "मुझे यह design बहुत पसंद आया, लेकिन colour थोड़ा change कर दो।",
+   "voice": "seen_hi_female",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.21311475409836064,
+     "sim": 0.6438408493995667,
+     "heard": "मुझे ये देजाइर बहुत पसंद आया, ये किन कलर थोड़ा चेंज कर दो."
+    },
+    "f5_hindi": {
+     "cer": 0.26229508196721313,
+     "sim": 0.8130654096603394,
+     "heard": "मुझे यह बहुत पसंद आया लेकिन थोड़ा ओड़ा हर कर दो"
+    },
+    "chatterbox": {
+     "cer": 0.18032786885245902,
+     "sim": 0.8417813777923584,
+     "heard": "मुझे यह डिजाइन बहुत पसंद आया लेकिन कलर थोड़ा चेंज कर दो"
+    },
+    "xtts_v2": {
+     "cer": 0.08196721311475409,
+     "sim": 0.7871878147125244,
+     "heard": "मुझे यह देसिंग बहुत पसंद आया, लेकिन कलर थोड़ा चांगे कर दो."
+    }
+   }
+  },
+  {
+   "id": "hinglish_mixed_05",
+   "bucket": "hinglish_mixed",
+   "text": "Doctor ने कहा है कि daily exercise करना ज़रूरी है।",
+   "voice": "seen_hi_male",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.3,
+     "sim": 0.6331198215484619,
+     "heard": "अक्तर नहीं कहा है कि देली एस वर साइस करना ज़रूरी है."
+    },
+    "f5_hindi": {
+     "cer": 0.4,
+     "sim": 0.7629203200340271,
+     "heard": "हंधने कहा है कि वहदा का करना जरूरी है."
+    },
+    "chatterbox": {
+     "cer": 0.16,
+     "sim": 0.8120982646942139,
+     "heard": "डॉक्तर ने कहा है कि डेली एक्सेरसाइस करना जरूरी है."
+    },
+    "xtts_v2": {
+     "cer": 0.18,
+     "sim": 0.7513781785964966,
+     "heard": "दोक्तोर ने कहा है कि दाइली एकसर्शी करना जरूरी है."
+    }
+   }
+  },
+  {
+   "id": "hinglish_mixed_06",
+   "bucket": "hinglish_mixed",
+   "text": "क्या आप अपनी location share कर सकते हैं?",
+   "voice": "unseen_hi_male",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.2631578947368421,
+     "sim": 0.190233051776886,
+     "heard": "क्या आप अब इन लोकेशन शेयर कर सकते हैं?"
+    },
+    "f5_hindi": {
+     "cer": 0.2631578947368421,
+     "sim": 0.4936060309410095,
+     "heard": "क्या आप अपनी बहुत तक कर सकते हैं?"
+    },
+    "chatterbox": {
+     "cer": 0.10526315789473684,
+     "sim": 0.6730291843414307,
+     "heard": "क्या आप अपली location शेयर कर सकते हैं?"
+    },
+    "xtts_v2": {
+     "cer": 1.0,
+     "sim": 0.7002524137496948,
+     "heard": "क्या आप अपनी लोकेशन शार कर सकते हैं। राद विजयो को नबोन काई, एलोम नबोग जर्माई का राय द्वकार।"
+    }
+   }
+  },
+  {
+   "id": "hinglish_mixed_07",
+   "bucket": "hinglish_mixed",
+   "text": "Flight दो घंटे delay हो गई है, इसलिए हम late पहुँचेंगे।",
+   "voice": "unseen_en_speaker",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.27586206896551724,
+     "sim": 0.2171458899974823,
+     "heard": "है दू भंती दिले हो गई है, इसलिए हुनलेट पहुंचेंदे।"
+    },
+    "f5_hindi": {
+     "cer": 0.5689655172413793,
+     "sim": 0.3859882056713104,
+     "heard": "तो आखा दो वुन लगा, बहुत दो दो घंटे के हो गई है, इसलिए हम में पहुचेंगे."
+    },
+    "chatterbox": {
+     "cer": 0.1206896551724138,
+     "sim": 0.6941406726837158,
+     "heard": "फ्लाइट दो घंटे डिले हो गई है इसलिए हम लेट पहुंचेंगे"
+    },
+    "xtts_v2": {
+     "cer": 0.08620689655172414,
+     "sim": 0.6185188293457031,
+     "heard": "फ्लाइट दो घंते देलाए हो गई है, इसलिए हम लाद पहुंचेंगे."
+    }
+   }
+  },
+  {
+   "id": "hinglish_mixed_08",
+   "bucket": "hinglish_mixed",
+   "text": "Online payment करने के लिए यह code scan कीजिए।",
+   "voice": "seen_hi_female",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.19148936170212766,
+     "sim": 0.5575956106185913,
+     "heard": "online payment परने के लिए ये को stand कीजी"
+    },
+    "f5_hindi": {
+     "cer": 0.48936170212765956,
+     "sim": 0.7087673544883728,
+     "heard": "भाव करने के लिए यहव अकीजिये"
+    },
+    "chatterbox": {
+     "cer": 0.0,
+     "sim": 0.7713512182235718,
+     "heard": "Online payment करने के लिए यह code scan कीजिए."
+    },
+    "xtts_v2": {
+     "cer": 0.2553191489361702,
+     "sim": 0.7392284870147705,
+     "heard": "ओलाइन पैमंट करने के लिए यहाँ कोदर स्कान कीजिए."
+    }
+   }
+  },
+  {
+   "id": "hinglish_mixed_09",
+   "bucket": "hinglish_mixed",
+   "text": "मेरा phone charge नहीं हो रहा, charger ख़राब हो गया है।",
+   "voice": "seen_hi_male",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.19230769230769232,
+     "sim": 0.6546686887741089,
+     "heard": "मिला फोम चर्च नहीं हो वहा, चर्चर खराब हो बया है,"
+    },
+    "f5_hindi": {
+     "cer": 0.25,
+     "sim": 0.750449538230896,
+     "heard": "मेरा बनहे नहीं हो रहा अभेगा खराब हो गया है"
+    },
+    "chatterbox": {
+     "cer": 0.17307692307692307,
+     "sim": 0.7317904829978943,
+     "heard": "मेरा फोन चार्ज नहीं हो रहा, चार्ज अखराब हो गया है."
+    },
+    "xtts_v2": {
+     "cer": 0.057692307692307696,
+     "sim": 0.712332010269165,
+     "heard": "मेरा फोन चारगे नहीं हो रहा, चारगर खराब हो गया है."
+    }
+   }
+  },
+  {
+   "id": "en_in_00",
+   "bucket": "en_in",
+   "text": "Good morning, thank you for calling. How may I help you today?",
+   "voice": "unseen_hi_male",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.03389830508474576,
+     "sim": 0.05770784988999367,
+     "heard": "Good morning. Thank you for calling. How made I help you today?"
+    },
+    "f5_hindi": {
+     "cer": 0.7966101694915254,
+     "sim": 0.3257322311401367,
+     "heard": "Iran Amayamwala Kehlo"
+    },
+    "chatterbox": {
+     "cer": 0.0,
+     "sim": 0.6055092215538025,
+     "heard": "Good morning. Thank you for calling. How may I help you today?"
+    },
+    "xtts_v2": {
+     "cer": 0.0,
+     "sim": 0.49691131711006165,
+     "heard": "Good morning. Thank you for calling. How may I help you today?"
+    }
+   }
+  },
+  {
+   "id": "en_in_01",
+   "bucket": "en_in",
+   "text": "Your order has been shipped and will reach you by Friday evening.",
+   "voice": "unseen_en_speaker",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.03125,
+     "sim": 0.129512220621109,
+     "heard": "Your order has been shipped and will reach you by a Friday evening."
+    },
+    "f5_hindi": {
+     "cer": 0.78125,
+     "sim": 0.37853968143463135,
+     "heard": "Maliru voolo da liil nihrin ni lahol ladin hargiayya."
+    },
+    "chatterbox": {
+     "cer": 0.0,
+     "sim": 0.675643801689148,
+     "heard": "Your order has been shipped and will reach you by Friday evening."
+    },
+    "xtts_v2": {
+     "cer": 0.0,
+     "sim": 0.6016403436660767,
+     "heard": "Your order has been shipped and will reach you by Friday evening."
+    }
+   }
+  },
+  {
+   "id": "en_in_02",
+   "bucket": "en_in",
+   "text": "The total amount is one lakh twenty five thousand rupees.",
+   "voice": "seen_hi_female",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.0,
+     "sim": 0.35187575221061707,
+     "heard": "The total amount is 1,25,000 rupees."
+    },
+    "f5_hindi": {
+     "cer": 0.8392857142857143,
+     "sim": 0.5516558885574341,
+     "heard": "Qaham ka aghada"
+    },
+    "chatterbox": {
+     "cer": 0.0,
+     "sim": 0.7004725337028503,
+     "heard": "The total amount is Rs 1,25,000."
+    },
+    "xtts_v2": {
+     "cer": 0.0,
+     "sim": 0.6473205089569092,
+     "heard": "The total amount is 1,25,000 rupees."
+    }
+   }
+  },
+  {
+   "id": "en_in_03",
+   "bucket": "en_in",
+   "text": "Please share your registered mobile number to continue.",
+   "voice": "seen_hi_male",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.07407407407407407,
+     "sim": 0.47137486934661865,
+     "heard": "Please share your resistor mobile number to continue."
+    },
+    "f5_hindi": {
+     "cer": 0.9444444444444444,
+     "sim": 0.5356699228286743,
+     "heard": "कुछ ही अवले है"
+    },
+    "chatterbox": {
+     "cer": 0.0,
+     "sim": 0.7057056427001953,
+     "heard": "Please share your registered mobile number to continue."
+    },
+    "xtts_v2": {
+     "cer": 0.0,
+     "sim": 0.563701868057251,
+     "heard": "Please share your registered mobile number to continue."
+    }
+   }
+  },
+  {
+   "id": "en_in_04",
+   "bucket": "en_in",
+   "text": "The train to Mumbai will depart from platform number four.",
+   "voice": "unseen_hi_male",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.12280701754385964,
+     "sim": 0.18873757123947144,
+     "heard": "A train to Monday will depart from platform number four."
+    },
+    "f5_hindi": {
+     "cer": 0.8070175438596491,
+     "sim": 0.33632439374923706,
+     "heard": "Mea abir gala ke"
+    },
+    "chatterbox": {
+     "cer": 0.0,
+     "sim": 0.7447526454925537,
+     "heard": "The train to Mumbai will depart from platform number 4"
+    },
+    "xtts_v2": {
+     "cer": 0.0,
+     "sim": 0.4732292592525482,
+     "heard": "The train to Mumbai will depart from platform number four."
+    }
+   }
+  },
+  {
+   "id": "en_in_05",
+   "bucket": "en_in",
+   "text": "We are planning to launch the new product next month.",
+   "voice": "unseen_en_speaker",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.0,
+     "sim": 0.15336714684963226,
+     "heard": "We are planning to launch the new product next month."
+    },
+    "f5_hindi": {
+     "cer": 0.8269230769230769,
+     "sim": 0.29048022627830505,
+     "heard": "Maliri Rula Dalil Nihiri Milalilili hai"
+    },
+    "chatterbox": {
+     "cer": 0.0,
+     "sim": 0.82436203956604,
+     "heard": "We are planning to launch the new product next month."
+    },
+    "xtts_v2": {
+     "cer": 0.0,
+     "sim": 0.5700048208236694,
+     "heard": "We are planning to launch the new product next month."
+    }
+   }
+  },
+  {
+   "id": "en_in_06",
+   "bucket": "en_in",
+   "text": "Kindly do the needful and revert at the earliest.",
+   "voice": "seen_hi_female",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.14583333333333334,
+     "sim": 0.25971129536628723,
+     "heard": "Indeed, do the needful and reward at the earliest."
+    },
+    "f5_hindi": {
+     "cer": 0.8541666666666666,
+     "sim": 0.6259334087371826,
+     "heard": "Auram ka ahoga."
+    },
+    "chatterbox": {
+     "cer": 0.0,
+     "sim": 0.8037585020065308,
+     "heard": "Kindly, do the needful and revert at the earliest."
+    },
+    "xtts_v2": {
+     "cer": 0.0,
+     "sim": 0.647603452205658,
+     "heard": "Kindly do the needful and revert at the earliest."
+    }
+   }
+  },
+  {
+   "id": "en_in_07",
+   "bucket": "en_in",
+   "text": "India is a diverse country with many languages and cultures.",
+   "voice": "seen_hi_male",
+   "seen": true,
+   "scores": {
+    "ours": {
+     "cer": 0.0,
+     "sim": 0.18722978234291077,
+     "heard": "India is a diverse country with many languages and cultures."
+    },
+    "f5_hindi": {
+     "cer": 0.9491525423728814,
+     "sim": 0.5952817797660828,
+     "heard": "कुछ ही अवमेर लगेदा"
+    },
+    "chatterbox": {
+     "cer": 0.0,
+     "sim": 0.7888187170028687,
+     "heard": "India is a diverse country with many languages and cultures."
+    },
+    "xtts_v2": {
+     "cer": 0.0,
+     "sim": 0.5058326721191406,
+     "heard": "India is a diverse country with many languages and cultures."
+    }
+   }
+  },
+  {
+   "id": "en_in_08",
+   "bucket": "en_in",
+   "text": "Can you please repeat that slowly? I did not understand.",
+   "voice": "unseen_hi_male",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.07407407407407407,
+     "sim": 0.19031581282615662,
+     "heard": "You please repeat that slowly. I did not understand."
+    },
+    "f5_hindi": {
+     "cer": 0.8888888888888888,
+     "sim": 0.3528377413749695,
+     "heard": "and now"
+    },
+    "chatterbox": {
+     "cer": 0.0,
+     "sim": 0.7549815773963928,
+     "heard": "Can you please repeat that slowly, I did not understand"
+    },
+    "xtts_v2": {
+     "cer": 0.037037037037037035,
+     "sim": 0.4751317799091339,
+     "heard": "can you please repeat that slowly? I, I did not understand."
+    }
+   }
+  },
+  {
+   "id": "en_in_09",
+   "bucket": "en_in",
+   "text": "The meeting has been rescheduled to three thirty in the afternoon.",
+   "voice": "unseen_en_speaker",
+   "seen": false,
+   "scores": {
+    "ours": {
+     "cer": 0.2923076923076923,
+     "sim": 0.14328059554100037,
+     "heard": "The meeting has been restituted to 3.30 in the afternoon."
+    },
+    "f5_hindi": {
+     "cer": 1.0,
+     "sim": 0.38595259189605713,
+     "heard": "BAHRIRI VODHA DALIL NIRIN NILA OR LADIN HARE GYALEI HO"
+    },
+    "chatterbox": {
+     "cer": 0.2153846153846154,
+     "sim": 0.6553984880447388,
+     "heard": "The meeting has been rescheduled to 3.30 in the afternoon."
+    },
+    "xtts_v2": {
+     "cer": 0.2153846153846154,
+     "sim": 0.5627368688583374,
+     "heard": "The meeting has been rescheduled to 3.30 in the afternoon."
+    }
+   }
+  }
+ ]
+}

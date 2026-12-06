@@ -68,7 +68,7 @@ with gr.Blocks(title="Voice model: Hindi, Hinglish, Indian English") as demo:
     gr.Markdown(
         "# Voice cloning for Hindi, Hinglish and Indian English\n"
         "Type text in Devanagari, Roman Hinglish, mixed script or English. Add a 5 to 10 second "
-        "reference clip to clone a voice; its transcript is optional but improves the match.\n\n"
+        "reference clip to clone a voice; its transcript is optional (with it the model continues from the recording, which is slower).\n\n"
         "Only clone voices you have permission to use.")
     with gr.Row():
         with gr.Column():

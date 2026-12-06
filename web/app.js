@@ -349,6 +349,7 @@ async function chooseVoice() {
   $("ref-text-row").hidden = choice === "none";
   $("ref-player").hidden = true;
   state.reference = null;
+  $("ref-text").value = "";
   if (choice === "none") return;
   if (choice === "upload") {
     const file = $("upload").files[0];
@@ -359,7 +360,6 @@ async function chooseVoice() {
     const voice = state.voices.find((v) => v.id === choice);
     const bytes = await fetchBytes(VOICES + voice.file);
     state.reference = { wav: await decodeAudio(bytes.buffer.slice(0)) };
-    $("ref-text").value = voice.text;
     $("ref-player").src = URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
   }
   $("ref-player").hidden = false;
