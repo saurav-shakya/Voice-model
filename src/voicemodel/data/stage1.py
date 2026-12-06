@@ -65,6 +65,7 @@ SOURCES: dict[str, Source] = {
     "rasa_hi": Source("ai4bharat/Rasa", "hi", "CC BY 4.0 (Rasa, AI4Bharat)", "text", gender="gender",
                       files="Hindi/train-*.parquet", note="Expressive studio Hindi, 2 voices (gated: accept the form)"),
 }
+COMMIT_GAP = 60   # seconds between commits to the Hub
 STATE = "stage1_state.json"
 STRING_COLUMNS = ["id", "source", "lang", "licence", "text", "speaker", "gender", "text_norm"]
 
@@ -238,12 +239,13 @@ def main() -> None:
     print(f"{len(jobs)} shards to process, {len(resumed)} finished ones to upload", flush=True)
 
     pending: list[tuple[str, dict]] = list(resumed)
+    last_commit = [0.0]   # the Hub rate-limits commits, so finished shards are committed together
 
     def flush() -> None:
         if not pending:
             return
         ops = [CommitOperationAdd(f"data/{Path(p).name}", p) for _, r in pending for p in r["outputs"]]
-        for attempt in range(5):
+        for attempt in range(8):
             try:
                 if ops:
                     api.create_commit(args.repo, repo_type="dataset", operations=ops,
@@ -251,9 +253,10 @@ def main() -> None:
                 break
             except Exception as err:  # transient Hub errors: wait and retry
                 print(f"upload failed ({err}); retrying", flush=True)
-                time.sleep(30 * (attempt + 1))
+                time.sleep(60 * (attempt + 1))   # 429 (too many commits) needs minutes, not seconds
         else:
             raise SystemExit("upload kept failing")
+        last_commit[0] = time.monotonic()
         for key, result in pending:
             for p in [*result["outputs"], result.get("done")]:
                 if p and os.path.exists(p):
@@ -264,22 +267,22 @@ def main() -> None:
 
     flush()   # shards finished by an earlier run but not uploaded
 
-    # Only `workers` shards are in flight at once and a new one starts only after the last finished
-    # shard is uploaded, so the disk holds at most about `workers` shards however slow the upload is.
+    # Shards in flight plus shards waiting to be uploaded never exceed `workers`, so the disk holds
+    # at most about `workers` shards however slow the upload is. Commits are at least a minute apart.
     queue = iter(jobs)
     with ProcessPoolExecutor(args.workers) as pool:
         futures: dict = {}
 
         def top_up() -> None:
-            while len(futures) < args.workers:
+            while len(futures) + len(pending) < args.workers:
                 job = next(queue, None)
                 if job is None:
                     return
                 futures[pool.submit(process_shard, job[0], job[1], str(work))] = f"{job[0]}:{job[1]}"
 
         top_up()
-        while futures:
-            finished, _ = wait(futures, return_when=FIRST_COMPLETED)
+        while futures or pending:
+            finished, _ = wait(futures, timeout=10, return_when=FIRST_COMPLETED) if futures else (set(), None)
             for future in finished:
                 key = futures.pop(future)
                 try:
@@ -291,7 +294,11 @@ def main() -> None:
                 print(f"{key}: kept {s['kept']}, {s['seconds'] / 3600:.2f} h, "
                       f"{len(s['speakers'])} speakers, rejected {s['rejected']}", flush=True)
                 pending.append((key, result))
-            flush()   # upload each shard as soon as it is done, so a restart loses little
+            if pending and (time.monotonic() - last_commit[0] >= COMMIT_GAP or not futures
+                            or len(pending) >= args.workers):
+                if not futures:
+                    time.sleep(max(0.0, COMMIT_GAP - (time.monotonic() - last_commit[0])))
+                flush()   # upload finished shards soon, so a restart loses little
             top_up()
     flush()
 
