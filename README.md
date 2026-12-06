@@ -20,8 +20,9 @@ trained checkpoint, a benchmark against open-weight models, and a demo.
   (Hugging Face Space; the model runs on your own device), or `python app/app.py` locally.
 - **Checkpoint**: `checkpoints/cpu_small.pt`, 8.6M parameters, 17 MB, trained for
   33,153 steps (about 5.7 hours on four CPU cores).
+  Also on Hugging Face with its ONNX export: [sauravssss/voice-model](https://huggingface.co/sauravssss/voice-model).
 - **Data**: 21,915 clips, 33.7 hours, 5 speakers (Hindi and Indian English);
-  card at [sauravssss/voice-model-starter](https://huggingface.co/datasets/sauravssss/voice-model-starter).
+  audio and transcripts at [sauravssss/voice-model-starter](https://huggingface.co/datasets/sauravssss/voice-model-starter).
 
 ### Benchmark
 

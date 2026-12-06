@@ -52,12 +52,17 @@ serves as the Hinglish training data. Real code-switched speech
 
 ## Files
 
-- `README.md`: this card.
-- The manifest (`starter_v0.jsonl.gz`, 1.3 MB) is in the GitHub repository
-  under `manifests/`.
-- Audio (FLAC, 24 kHz) is rebuilt from the source corpora with one command
-  per corpus; see `docs/DATASETS.md` in the repository. The processing is
-  deterministic, so the rebuilt set matches the manifest row for row.
+- `data/`: Parquet shards with the audio (FLAC, 24 kHz mono) and the columns
+  `id`, `text`, `text_norm`, `lang`, `speaker`, `source`, `duration`,
+  `licence`, in a `train` and a `validation` split.
+- The same manifest (`starter_v0.jsonl.gz`, 1.3 MB) is in the GitHub
+  repository under `manifests/`, and `scripts/get_data.sh` rebuilds the set
+  from the source corpora.
+
+```python
+from datasets import load_dataset
+ds = load_dataset("sauravssss/voice-model-starter")
+```
 
 ## Sources and licence
 

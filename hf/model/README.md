@@ -27,7 +27,7 @@ not heard in training. The same code trains the 70M and 211M configurations on a
 
 - Code, training recipe, benchmark: https://github.com/saurav-shakya/Voice-model
 - Try it in the browser (runs on your device): https://huggingface.co/spaces/sauravssss/voice-model-demo
-- Weights: `checkpoints/cpu_small.pt` (17 MB) and `web/models/*.onnx` in the GitHub repository
+- Weights in this repository: `cpu_small.pt` (PyTorch, 17 MB) and `onnx/` (five ONNX graphs for the browser or any ONNX runtime)
 
 ## Use
 
@@ -36,10 +36,11 @@ pip install "voicemodel @ git+https://github.com/saurav-shakya/Voice-model"
 ```
 
 ```python
+from huggingface_hub import hf_hub_download
 from voicemodel.infer import Voice
 import soundfile as sf
 
-voice = Voice.load("checkpoints/cpu_small.pt")
+voice = Voice.load(hf_hub_download("sauravssss/voice-model", "cpu_small.pt"))
 wav = voice.clone("Kal subah 10 baje meeting hai, please time pe aa jaana.",
                   ref_wav="speaker.wav")
 sf.write("out.wav", wav.numpy(), 24000)
