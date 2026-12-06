@@ -69,6 +69,7 @@ def main() -> None:
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--max-steps", type=int, help="override the config")
+    ap.add_argument("--max-frames", type=int, help="override the config's batch size (mel frames per batch)")
     ap.add_argument("--max-hours", type=float, help="stop cleanly after this much wall-clock time")
     ap.add_argument("--threads", type=int)
     args = ap.parse_args()
@@ -79,6 +80,8 @@ def main() -> None:
           "num_workers": 2, "seed": 0, **conf.get("train", {})}
     if args.max_steps:
         tc["max_steps"] = args.max_steps
+    if args.max_frames:
+        tc["max_frames"] = args.max_frames
     if args.threads:
         torch.set_num_threads(args.threads)
     torch.manual_seed(tc["seed"])
@@ -112,7 +115,9 @@ def main() -> None:
     print(f"train={len(train_set)} clips / {len(train_loader)} batches, eval={len(eval_set)} clips", flush=True)
 
     use_amp = device.type == "cuda"
-    scaler = torch.amp.GradScaler(enabled=use_amp)
+    # Older GPUs (T4, P100) have no bfloat16; they get float16, which is what the scaler is for.
+    amp_dtype = torch.bfloat16 if use_amp and torch.cuda.is_bf16_supported() else torch.float16
+    scaler = torch.amp.GradScaler(enabled=use_amp and amp_dtype == torch.float16)
     log = open(out / "log.jsonl", "a")
     started = time.time()
     window: dict[str, float] = {}
@@ -124,7 +129,7 @@ def main() -> None:
             for group in optimizer.param_groups:
                 group["lr"] = lr_at(step, tc["lr"], tc["warmup_steps"], tc["max_steps"])
             batch = {k: v.to(device, non_blocking=True) for k, v in batch.items()}
-            with torch.autocast(device.type, dtype=torch.bfloat16, enabled=use_amp):
+            with torch.autocast(device.type, dtype=amp_dtype, enabled=use_amp):
                 losses = model(**batch)
             optimizer.zero_grad(set_to_none=True)
             scaler.scale(losses["loss"]).backward()
