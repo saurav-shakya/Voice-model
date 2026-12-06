@@ -1,7 +1,7 @@
 """Publish the weights and the dataset to Hugging Face.
 
     export HF_TOKEN=hf_...                      # a token with write access
-    python scripts/publish_hf.py weights        # checkpoint, ONNX graphs, model card
+    python scripts/publish_hf.py weights --onnx-dir ../Kantha/web/models   # checkpoint, ONNX graphs, model card
     python scripts/publish_hf.py dataset --data data/processed    # audio + transcripts, dataset card
 
 Repositories are created private if they do not exist. ``--dry-run`` prepares
@@ -18,16 +18,18 @@ ROOT = Path(__file__).resolve().parent.parent
 COLUMNS = ["id", "text", "text_norm", "lang", "speaker", "source", "duration", "licence"]
 
 
-def weight_files() -> dict[str, Path]:
-    """Path in the model repository -> local file."""
+def weight_files(onnx_dir: Path | None) -> dict[str, Path]:
+    """Path in the model repository -> local file. The ONNX graphs live with the website
+    (``web/models`` in https://github.com/saurav-shakya/Kantha); without ``onnx_dir`` they are left out."""
     files = {"README.md": ROOT / "hf/model/README.md", "cpu_small.pt": ROOT / "checkpoints/cpu_small.pt",
              "config.yaml": ROOT / "configs/cpu_small.yaml"}
-    files.update({f"onnx/{p.name}": p for p in sorted((ROOT / "web/models").iterdir())})
+    if onnx_dir:
+        files.update({f"onnx/{p.name}": p for p in sorted(Path(onnx_dir).iterdir())})
     return files
 
 
-def publish_weights(repo: str, dry_run: bool) -> None:
-    files = weight_files()
+def publish_weights(repo: str, dry_run: bool, onnx_dir: Path | None = None) -> None:
+    files = weight_files(onnx_dir)
     missing = [str(p) for p in files.values() if not p.exists()]
     if missing:
         raise SystemExit(f"missing files: {missing}")
@@ -84,10 +86,11 @@ def main() -> None:
     ap.add_argument("--dataset-repo", default="sauravssss/voice-model-starter")
     ap.add_argument("--data", default="data/processed", help="output directory of voicemodel.data.prepare")
     ap.add_argument("--limit", type=int, help="clips per split, for a trial upload")
+    ap.add_argument("--onnx-dir", help="folder of ONNX graphs to publish too (web/models in the Kantha repository)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     if args.what == "weights":
-        publish_weights(args.model_repo, args.dry_run)
+        publish_weights(args.model_repo, args.dry_run, args.onnx_dir)
     else:
         publish_dataset(args.dataset_repo, Path(args.data), args.dry_run, args.limit)
 

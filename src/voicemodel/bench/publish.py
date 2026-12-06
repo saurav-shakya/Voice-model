@@ -1,6 +1,6 @@
 """Package benchmark results for the web page: scores as JSON, audio as small MP3s.
 
-    python -m voicemodel.bench.publish --bench bench --out web/bench \\
+    python -m voicemodel.bench.publish --bench bench --out ../Kantha/web/bench \\
         --systems ours f5_hindi chatterbox xtts_v2 --audio ours f5_hindi chatterbox
 
 ``--systems`` are the systems to list (each needs ``bench/out/<system>/scores.json``
@@ -20,7 +20,7 @@ from pathlib import Path
 from ..eval.score import summarise
 
 SYSTEMS = {
-    "ours": {"name": "Voice-model (this project)", "size": "8.6M", "licence": "MIT",
+    "ours": {"name": "Kantha (this project)", "size": "8.6M", "licence": "MIT",
              "url": "https://github.com/saurav-shakya/Voice-model"},
     "f5_hindi": {"name": "F5-Hindi", "size": "151M", "licence": "CC BY 4.0",
                  "url": "https://huggingface.co/SPRINGLab/F5-Hindi-24KHz"},

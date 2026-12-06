@@ -45,6 +45,6 @@ else:
 sh(f"cd {CODE} && python -m voicemodel.train --config configs/gpu_small.yaml --manifest {DATA}/manifest.jsonl "
    f"--out {RUN} --max-frames {MAX_FRAMES} --max-steps {TARGET_STEPS} --max-hours {MAX_HOURS}")
 sh(f"cd {CODE} && python -m voicemodel.export --ckpt {RUN}/last.pt --out {RUN}/gpu_small.pt")
-sh(f"cd {CODE} && python -m voicemodel.infer --ckpt {RUN}/gpu_small.pt --ref web/voices/unseen_hi_male.wav "
+sh(f"cd {CODE} && python -m voicemodel.infer --ckpt {RUN}/gpu_small.pt --ref samples/unseen_hi_male.wav "
    f"--text 'Kal subah 10 baje meeting hai, please time pe aa jaana.' --out {WORK}/sample.wav")
 sys.exit(0)

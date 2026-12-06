@@ -26,7 +26,8 @@ speakers. It exists to prove the whole system end to end. It is intelligible
 but not yet natural, and it does not yet copy the identity of a voice it has
 not heard in training. The same code trains the 70M and 211M configurations on a GPU.
 
-- Code, training recipe, benchmark: https://github.com/saurav-shakya/Voice-model
+- Code and training recipe: https://github.com/saurav-shakya/Voice-model
+- Website, benchmark and research: https://github.com/saurav-shakya/Kantha
 - Try it in the browser (runs on your device): https://huggingface.co/spaces/sauravssss/voice-model-demo
 - Weights in this repository: `cpu_small.pt` (PyTorch, 17 MB) and `onnx/` (five ONNX graphs for the browser or any ONNX runtime)
 
