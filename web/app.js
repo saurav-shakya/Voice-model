@@ -11,6 +11,7 @@ const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
 const BASE = query.get("base") || (isLocal ? "../" : REPO_RAW);
 const MODELS = BASE + "web/models/";
 const VOICES = BASE + "web/voices/";
+const BENCH = BASE + "web/bench/";
 const TEXT_SOURCE = BASE + "src/voicemodel/text/";
 const TEXT_FILES = ["__init__.py", "normalize.py", "numbers.py", "romanize.py", "script.py",
                     "tokenizer.py", "chunk.py", "lexicon.json"];
@@ -381,6 +382,85 @@ async function generate() {
   }
 }
 
+// ---------------------------------------------------------------- benchmark
+
+const BUCKETS = {
+  hi: "Hindi", hinglish_roman: "Hinglish, Roman script", hinglish_mixed: "Hinglish, mixed script", en_in: "Indian English",
+};
+
+function element(tag, properties = {}, children = []) {
+  const node = Object.assign(document.createElement(tag), properties);
+  node.append(...children);
+  return node;
+}
+
+const percent = (value) => (value == null ? "n/a" : `${(100 * value).toFixed(0)}%`);
+const score = (value) => (value == null ? "n/a" : value.toFixed(2));
+
+/** Fill the "Listen and compare" section from web/bench/results.json, if it exists. */
+async function renderBenchmark() {
+  const response = await fetch(BENCH + "results.json");
+  if (!response.ok) return;
+  const { systems, clips } = await response.json();
+  const voices = Object.fromEntries(state.voices.map((voice) => [voice.id, voice]));
+
+  const shortLabels = { hi: "Hindi", hinglish_roman: "Hinglish (Roman)", hinglish_mixed: "Hinglish (mixed)", en_in: "Indian English" };
+  const errorColumns = Object.keys(BUCKETS).map((id) => [shortLabels[id], (s) => percent(s[`cer_${id}`])]);
+  const similarityColumns = [["Trained voices", (s) => score(s.sim_seen)], ["New voices", (s) => score(s.sim_unseen)]];
+  const columns = [...errorColumns, ...similarityColumns];
+  const number = (text) => element("td", { className: "num", textContent: text });
+  $("bench-summary").append(
+    element("thead", {}, [
+      element("tr", {}, [
+        element("th", { rowSpan: 2, textContent: "Model" }),
+        element("th", { colSpan: errorColumns.length, className: "num", textContent: "Characters heard wrong (lower is better)" }),
+        element("th", { colSpan: similarityColumns.length, className: "num", textContent: "Voice similarity (higher is better)" }),
+      ]),
+      element("tr", {}, columns.map(([label]) => element("th", { className: "num", textContent: label }))),
+    ]),
+    element("tbody", {}, systems.map((system) => element("tr", {}, [
+      element("td", {}, [
+        system.url ? element("a", { href: system.url, textContent: system.name }) : system.name,
+        element("div", { className: "sub", textContent: [system.size && `${system.size} parameters`, system.licence].filter(Boolean).join(", ") }),
+      ]),
+      ...columns.map(([, value]) => number(value(system.summary))),
+    ]))),
+  );
+
+  for (const [bucket, label] of Object.entries(BUCKETS)) {
+    const group = element("details", { open: bucket === "hinglish_roman" }, [element("summary", { textContent: label })]);
+    for (const clip of clips.filter((c) => c.bucket === bucket)) {
+      const voice = voices[clip.voice];
+      const takes = [];
+      if (voice) {
+        takes.push(element("div", { className: "take" }, [
+          element("strong", { textContent: "Reference voice" }), voice.label,
+          element("audio", { controls: true, preload: "none", src: VOICES + voice.file }),
+        ]));
+      }
+      for (const system of systems) {
+        const result = clip.scores[system.id] || {};
+        const take = element("div", { className: "take" }, [
+          element("strong", { textContent: system.name }),
+          `error ${percent(result.cer)}, similarity ${score(result.sim)}`,
+        ]);
+        if (system.has_audio) {
+          take.append(element("audio", { controls: true, preload: "none", src: `${BENCH}audio/${system.id}/${clip.id}.mp3` }));
+        } else {
+          take.append(element("div", { textContent: "audio not shared (licence)" }));
+        }
+        takes.push(take);
+      }
+      group.append(element("div", { className: "clip" }, [
+        element("div", { className: "clip-text", lang: "hi", textContent: clip.text }),
+        element("div", { className: "takes" }, takes),
+      ]));
+    }
+    $("bench-clips").append(group);
+  }
+  $("benchmark").hidden = false;
+}
+
 async function start() {
   for (const id of ["steps", "guidance", "speed"]) {
     const show = () => { $(`${id}-value`).textContent = $(id).value; };
@@ -394,6 +474,7 @@ async function start() {
     for (const voice of state.voices) $("voice").add(new Option(voice.label, voice.id));
     $("voice").add(new Option("Upload or record your own voice", "upload"));
     $("voice").add(new Option("No reference (the model picks a voice)", "none"));
+    renderBenchmark().catch((error) => console.error(error));
     $("voice").addEventListener("change", () => chooseVoice().catch((e) => setStatus(e.message)));
     $("upload").addEventListener("change", () => chooseVoice().catch((e) => setStatus(e.message)));
     await loadEverything();
