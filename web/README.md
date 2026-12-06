@@ -46,7 +46,7 @@ two waveforms; they agree to within 0.002 on a scale of -1 to 1.
 `seen_*` clips are held-out recordings of speakers in the training set
 (IndicTTS Hindi, IIT Madras). `unseen_hi_male` is from SYSPIN (IISc) and
 `unseen_en_speaker` from IndicTTS English; neither speaker was trained on.
-All are CC BY 4.0.
+IndicTTS is under the IIT Madras licence (redistribution allowed), SYSPIN under CC BY 4.0.
 
 ## Hosting
 
