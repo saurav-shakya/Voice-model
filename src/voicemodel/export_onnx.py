@@ -1,6 +1,9 @@
 """Export a checkpoint to ONNX so it runs without PyTorch (for example in a browser).
 
-    python -m voicemodel.export_onnx --ckpt checkpoints/cpu_small.pt --out web/models
+    python -m voicemodel.export_onnx --ckpt checkpoints/cpu_small.pt --out onnx
+
+The website (``web/models`` in https://github.com/saurav-shakya/Kantha) serves
+these files.
 
 Writes five graphs and a small JSON file:
 
@@ -12,7 +15,8 @@ Writes five graphs and a small JSON file:
     meta.json     model configuration, the "no reference" style vector, audio constants
 
 The sampling loop itself (durations, alignment, Euler steps, guidance) is a
-few dozen lines of ordinary code; ``web/app.js`` has the JavaScript version.
+few dozen lines of ordinary code; ``web/app.js`` in the Kantha
+repository has the JavaScript version.
 The Fourier transforms are written as convolutions with a fixed basis, so the
 graphs need no STFT operator and run on any ONNX runtime.
 """
