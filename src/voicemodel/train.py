@@ -12,8 +12,12 @@ import argparse
 import copy
 import json
 import math
+import os
 import time
 from pathlib import Path
+
+# Lets the GPU allocator reuse memory freed by batches of different lengths.
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
 import torch
 import yaml

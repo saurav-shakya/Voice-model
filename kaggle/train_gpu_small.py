@@ -13,7 +13,7 @@ import sys
 
 MAX_HOURS = float(os.environ.get("VM_MAX_HOURS", "10.5"))   # a GPU session is cut off at 12 hours
 TARGET_STEPS = 50_000
-MAX_FRAMES = 16_000          # batch size in spectrogram frames for a 16 GB T4; halve on out-of-memory
+MAX_FRAMES = 8_000           # batch size in spectrogram frames; 16,000 ran out of memory on a T4 (15 GB)
 BRANCH = "main"
 
 WORK = "/kaggle/working"
