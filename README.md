@@ -108,12 +108,14 @@ character errors on such sentences from 43% to 36% (measured at step 17,750).
 pip install -e ".[data,eval,serve,dev]"
 pytest                                        # 53 tests
 
-# 1. data: the stage 0 set (34 hours, open, no token). For another corpus,
-#    download its parquet shards and call voicemodel.data.prepare the same way.
-bash scripts/get_data.sh data
+# 1. data: the stage 0 set (34 hours, open, no token), already prepared on Hugging Face.
+#    scripts/get_data.sh rebuilds the same set from the source corpora; for another
+#    corpus, download its parquet shards and call voicemodel.data.prepare the same way.
+python -m voicemodel.data.from_hub --out data/processed
 
 # 2. train (resumes from <out>/last.pt). No GPU of your own?
-#    notebooks/train_on_free_gpu.ipynb does steps 1 to 3 on Kaggle or Colab.
+#    notebooks/train_on_free_gpu.ipynb does steps 1 to 3 on Kaggle or Colab and
+#    keeps the checkpoint on Hugging Face between sessions.
 python -m voicemodel.train --config configs/gpu_small.yaml \
     --manifest data/processed/manifest.jsonl --out runs/gpu_small
 
