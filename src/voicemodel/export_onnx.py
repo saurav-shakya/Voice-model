@@ -91,13 +91,15 @@ class DecoderGraph(nn.Module):
         return self.decoder(x, prompt, text, t, style, torch.ones_like(x[:, :, 0], dtype=torch.bool))
 
 
-class VocoderGraph(nn.Module):
-    """Vocos with its inverse STFT written as a transposed convolution."""
+class InverseSTFT(nn.Module):
+    """``torch.istft`` (Hann window, centred) as a transposed convolution.
+
+    Takes the real and imaginary parts stacked on the channel axis,
+    [batch, 2 * bins, frames], and returns the waveform [batch, samples].
+    """
 
     def __init__(self) -> None:
         super().__init__()
-        vocos = load_vocoder()
-        self.backbone, self.head = vocos.backbone, vocos.head.out
         cos, sin = _fourier_basis()
         # irfft: every bin except DC and Nyquist counts twice (its mirror image).
         weight = torch.full((N_FFT // 2 + 1, 1), 2.0, dtype=torch.float64)
@@ -107,15 +109,26 @@ class VocoderGraph(nn.Module):
         self.register_buffer("basis", basis.float().unsqueeze(1))             # [2 * bins, 1, N]
         self.register_buffer("window_sq", window.square().float()[None, None])
 
-    def forward(self, mel: torch.Tensor) -> torch.Tensor:
-        x = self.head(self.backbone((mel * MEL_STD + MEL_MEAN).transpose(1, 2))).transpose(1, 2)
-        log_magnitude, phase = x.chunk(2, dim=1)
-        magnitude = log_magnitude.exp().clamp(max=1e2)
-        spec = torch.cat((magnitude * phase.cos(), magnitude * phase.sin()), dim=1)
+    def forward(self, spec: torch.Tensor) -> torch.Tensor:
         wav = F.conv_transpose1d(spec, self.basis, stride=HOP_LENGTH)
         envelope = F.conv_transpose1d(torch.ones_like(spec[:, :1]), self.window_sq, stride=HOP_LENGTH)
         half = N_FFT // 2
         return (wav / envelope)[:, 0, half:-half]
+
+
+class VocoderGraph(nn.Module):
+    """Vocos, taking normalised log-mel, with its inverse STFT as a convolution."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        vocos = load_vocoder()
+        self.backbone, self.head, self.istft = vocos.backbone, vocos.head.out, InverseSTFT()
+
+    def forward(self, mel: torch.Tensor) -> torch.Tensor:
+        x = self.head(self.backbone((mel * MEL_STD + MEL_MEAN).transpose(1, 2))).transpose(1, 2)
+        log_magnitude, phase = x.chunk(2, dim=1)
+        magnitude = log_magnitude.exp().clamp(max=1e2)
+        return self.istft(torch.cat((magnitude * phase.cos(), magnitude * phase.sin()), dim=1))
 
 
 def _export(module: nn.Module, args: tuple, path: Path, inputs: list[str], outputs: list[str],
