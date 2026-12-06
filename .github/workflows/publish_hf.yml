@@ -1,4 +1,5 @@
-# Copies the checkpoint, the ONNX graphs and the model card to Hugging Face.
+# Copies the checkpoint, the ONNX graphs (from web/models in the Kantha repository)
+# and the model card to Hugging Face.
 # Needs a repository secret named HF_TOKEN (a Hugging Face token with write access).
 # Run it from the Actions tab: "Publish weights to Hugging Face" -> "Run workflow".
 name: Publish weights to Hugging Face
@@ -18,11 +19,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: saurav-shakya/Kantha
+          path: kantha
+          sparse-checkout: web/models
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install huggingface_hub
-      - run: python scripts/publish_hf.py weights --model-repo "$MODEL_REPO"
+      - run: python scripts/publish_hf.py weights --model-repo "$MODEL_REPO" --onnx-dir kantha/web/models
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           MODEL_REPO: ${{ inputs.model_repo }}

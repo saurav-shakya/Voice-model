@@ -1,4 +1,4 @@
-"""Generate the benchmark sentences with our model (same layout as scripts/run_baseline.py).
+"""Generate the benchmark sentences with our model (same layout as benchmarks/run_baseline.py in Kantha).
 
     python -m voicemodel.bench.run_ours --ckpt runs/x/last.pt --bench bench --out bench/out/ours
 """
