@@ -1,4 +1,5 @@
 ---
+license: mit
 language:
 - hi
 - en

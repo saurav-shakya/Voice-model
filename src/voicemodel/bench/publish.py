@@ -20,7 +20,7 @@ from pathlib import Path
 from ..eval.score import summarise
 
 SYSTEMS = {
-    "ours": {"name": "Voice-model (this project)", "size": "8.6M", "licence": "this repository",
+    "ours": {"name": "Voice-model (this project)", "size": "8.6M", "licence": "MIT",
              "url": "https://github.com/saurav-shakya/Voice-model"},
     "f5_hindi": {"name": "F5-Hindi", "size": "151M", "licence": "CC BY 4.0",
                  "url": "https://huggingface.co/SPRINGLab/F5-Hindi-24KHz"},

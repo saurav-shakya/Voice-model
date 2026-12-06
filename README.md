@@ -136,3 +136,9 @@ python -m http.server 8000     # then open http://localhost:8000/web/
 ## Responsible use
 
 Clone only voices you have permission to use. See the end of [docs/PLAN.md](docs/PLAN.md).
+
+## Licence
+
+The code and the trained weights are under the [MIT licence](LICENSE). The
+training data and the sample voices keep the licences of their sources
+(IndicTTS, IIT Madras; SYSPIN, CC BY 4.0), and the Vocos vocoder is MIT.

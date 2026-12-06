@@ -4,7 +4,7 @@
    "id": "ours",
    "name": "Voice-model (this project)",
    "size": "8.6M",
-   "licence": "this repository",
+   "licence": "MIT",
    "url": "https://github.com/saurav-shakya/Voice-model",
    "has_audio": true,
    "summary": {
