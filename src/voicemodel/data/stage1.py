@@ -19,6 +19,7 @@ import argparse
 import io
 import json
 import os
+import re
 import shutil
 import time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
@@ -37,6 +38,7 @@ class Source:
     speaker: str | None = None     # column holding a speaker id; None means `fixed_speaker`
     fixed_speaker: str | None = None
     speaker_from_path: bool = False  # speaker is the file name up to its last underscore
+    unnamed_speaker: str | None = None  # with speaker_from_path: speaker of files whose name has none
     gender: str | None = None      # column holding the gender, if any
     files: str = "data/train-*.parquet"
     keep: dict = field(default_factory=dict)   # column -> substring a row must contain
@@ -56,7 +58,10 @@ SOURCES: dict[str, Source] = {
                                "sentence", fixed_speaker="syspin_hi_female", files="data/*.parquet",
                                note="Studio Hindi female voice"),
     "indictts_en": Source("SPRINGLab/IndicTTS-English", "en", "IndicTTS (IIT Madras)", "text",
-                          speaker_from_path=True, note="Indian English from speakers of many regional languages"),
+                          speaker_from_path=True,
+                          # Odia male's files are named arctic_a0001, c0001 ... with no speaker; they sit
+                          # between Odia female and Rajasthani female, and Odia male is otherwise missing.
+                          unnamed_speaker="train_odiamale", note="Indian English from speakers of many regional languages"),
     "indictts_hi": Source("SPRINGLab/IndicTTS-Hindi", "hi", "IndicTTS (IIT Madras)", "text",
                           fixed_speaker=None, gender="gender", note="Studio Hindi, 1 female and 1 male (stage 0 data)"),
     "globe_en_in": Source("MushanW/GLOBE_V2", "en", "CC0 (GLOBE, from Common Voice)", "transcript",
@@ -82,7 +87,8 @@ def speaker_of(name: str, src: Source, rec: dict, shard: str) -> str:
         return f"{name}_{rec.get(src.speaker)}"
     if src.speaker_from_path:
         base = os.path.basename((rec.get("audio") or {}).get("path") or "")
-        return f"{name}_{base.rsplit('_', 1)[0] or shard}"
+        match = re.match(r"(train_[a-z]+)_\d+\.wav$", base)
+        return f"{name}_{match.group(1) if match else src.unnamed_speaker or shard}"
     if src.fixed_speaker:
         return src.fixed_speaker
     gender = rec.get(src.gender) if src.gender else None
