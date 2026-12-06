@@ -29,7 +29,7 @@ not heard in training. The same code trains the 70M and 211M configurations on a
 - Code and training recipe: https://github.com/saurav-shakya/Voice-model
 - Website, benchmark and research: https://github.com/saurav-shakya/Kantha
 - Try it in the browser (runs on your device): https://huggingface.co/spaces/sauravssss/voice-model-demo
-- Weights in this repository: `cpu_small.pt` (PyTorch, 17 MB) and `onnx/` (five ONNX graphs for the browser or any ONNX runtime)
+- Weights in this repository: `gpu_small.pt` (70M parameters, 140 MB, 39,729 steps on a Kaggle T4; config `gpu_small.yaml`), `cpu_small.pt` (PyTorch, 17 MB) and `onnx/` (five ONNX graphs for the browser or any ONNX runtime)
 
 ## Use
 
@@ -75,6 +75,7 @@ real recordings of one speaker average 0.71 and two different speakers 0.15.
 | Model | Size | Hindi | Hinglish (Roman) | Hinglish (mixed) | Indian English | Similarity: trained voices | Similarity: new voices | Speed vs real time, 4 CPU cores |
 |---|---|---|---|---|---|---|---|---|
 | **Voice-model (this project)** | 8.6M | 16% | 22% | 24% | 8% | 0.59 | 0.21 | 7.3x faster |
+| **Voice-model gpu_small** | 70M | 8% | 22% | 16% | 9% | 0.69 | 0.20 | about 1.5x slower |
 | F5-Hindi | 151M | 8% | 79% | 47% | 87% | 0.68 | 0.39 | 6.5x slower |
 | Chatterbox Multilingual | 0.5B | 4% | 15% | 10% | 2% | 0.78 | 0.73 | 2.9x slower |
 | XTTS-v2 | 0.47B | 9% | 31% | 40% | 3% | 0.71 | 0.64 | 1.1x slower |

@@ -28,6 +28,11 @@ trained checkpoint, a benchmark against open-weight models, and a demo.
 - **Checkpoint**: `checkpoints/cpu_small.pt`, 8.6M parameters, 17 MB, trained for
   33,153 steps (about 5.7 hours on four CPU cores).
   Also on Hugging Face with its ONNX export: [sauravssss/voice-model](https://huggingface.co/sauravssss/voice-model).
+- **70M checkpoint** (`gpu_small.pt`, 140 MB): trained for 39,729 steps (4 hours on a
+  free Kaggle T4). On the same benchmark it cuts Hindi errors from 16% to 8% and
+  mixed-script Hinglish from 24% to 16%, and similarity on trained voices rises
+  from 0.59 to 0.69; cloning unseen voices is unchanged (0.20), because that
+  needs more speakers, not more steps. It is on Hugging Face next to the small one.
 - **Data**: 21,915 clips, 33.7 hours, 5 speakers (Hindi and Indian English);
   audio and transcripts at [sauravssss/voice-model-starter](https://huggingface.co/datasets/sauravssss/voice-model-starter).
 
