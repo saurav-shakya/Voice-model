@@ -22,7 +22,7 @@ SPLITS = {"train": "train", "validation": "eval"}
 COLUMNS = ["id", "source", "lang", "licence", "text", "speaker", "text_norm", "duration"]
 
 
-def process_shard(repo: str, name: str, out: str) -> int:
+def process_shard(repo: str, name: str, out: str, keep_audio: bool = True) -> int:
     """Unpack one parquet shard; returns the number of clips written."""
     import numpy as np
     import pyarrow.parquet as pq
@@ -45,16 +45,18 @@ def process_shard(repo: str, name: str, out: str) -> int:
         for item in batch.to_pylist():
             source, utt = item["source"], item["id"]
             audio, mel_path = f"audio/{source}/{utt}.flac", f"mel/{source}/{utt}.npy"
-            (root / audio).parent.mkdir(parents=True, exist_ok=True)
+            if keep_audio:
+                (root / audio).parent.mkdir(parents=True, exist_ok=True)
             (root / mel_path).parent.mkdir(parents=True, exist_ok=True)
             data = item["audio"]["bytes"]
             wav, sr = sf.read(io.BytesIO(data), dtype="float32")
             if sr != SAMPLE_RATE or wav.ndim != 1:
                 raise ValueError(f"{utt}: expected {SAMPLE_RATE} Hz mono, got {sr} Hz, shape {wav.shape}")
             mel = logmel(torch.from_numpy(wav)).numpy().astype(np.float16)
-            (root / audio).write_bytes(data)
+            if keep_audio:
+                (root / audio).write_bytes(data)
             np.save(root / mel_path, mel)
-            rows.append({**{c: item[c] for c in COLUMNS}, "audio": audio, "mel": mel_path,
+            rows.append({**{c: item[c] for c in COLUMNS}, "audio": audio if keep_audio else None, "mel": mel_path,
                          "n_frames": int(mel.shape[0]), "split": split})
     done.parent.mkdir(parents=True, exist_ok=True)
     tmp = done.with_suffix(".tmp")
@@ -70,6 +72,8 @@ def main() -> None:
     ap.add_argument("--out", default="data/processed")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--only", help="only shards whose name contains this text (for a quick trial)")
+    ap.add_argument("--no-audio", action="store_true",
+                    help="keep only the spectrograms (training needs nothing else; saves the audio's disk space)")
     args = ap.parse_args()
 
     from huggingface_hub import list_repo_files
@@ -83,7 +87,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(args.workers) as pool:
         for name, count in zip(shards, pool.map(process_shard, [args.repo] * len(shards), shards,
-                                                [args.out] * len(shards))):
+                                                [args.out] * len(shards), [not args.no_audio] * len(shards))):
             print(f"{name}: {count} clips", flush=True)
     rows = [line for shard in sorted((out / "shards").glob("*.jsonl"))
             for line in open(shard, encoding="utf-8")]

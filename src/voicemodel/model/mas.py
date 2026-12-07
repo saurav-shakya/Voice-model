@@ -44,13 +44,20 @@ def monotonic_alignment(mu: torch.Tensor, mel: torch.Tensor, token_lens: torch.T
     and ``mel`` [batch, frames, dim] the target. Every token gets at least one
     frame, so each item needs ``frames >= tokens``.
     """
-    if (frame_lens < token_lens).any():
-        raise ValueError("an utterance has fewer mel frames than text tokens")
     mu, mel = mu.float(), mel.float()
     # log N(mel_t; mu_l, I) up to a constant: -0.5 * |mel_t - mu_l|^2
     logp = (mu @ mel.transpose(1, 2)
             - 0.5 * mu.pow(2).sum(-1, keepdim=True)
             - 0.5 * mel.pow(2).sum(-1).unsqueeze(1))
-    durations = _mas_batch(logp.cpu().numpy(), token_lens.cpu().numpy().astype(np.int64),
-                           frame_lens.cpu().numpy().astype(np.int64))
+    if logp.device.type == "xla":
+        # Run everything computed so far as one program and keep the results; otherwise XLA
+        # would compute the encoders once for this copy to the CPU and again for the loss.
+        import torch_xla.core.xla_model as xm
+
+        xm.mark_step()
+    token_lens = token_lens.cpu().numpy().astype(np.int64)
+    frame_lens = frame_lens.cpu().numpy().astype(np.int64)
+    if (frame_lens < token_lens).any():
+        raise ValueError("an utterance has fewer mel frames than text tokens")
+    durations = _mas_batch(logp.cpu().numpy(), token_lens, frame_lens)
     return torch.from_numpy(durations).to(mu.device)
