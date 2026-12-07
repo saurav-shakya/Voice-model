@@ -46,11 +46,26 @@ sh(f"git clone -q --depth 1 -b {BRANCH} https://github.com/saurav-shakya/Voice-m
 # --no-deps: keep the TPU image's own torch and torch_xla.
 sh(f"cd {CODE} && git log -1 --format='code: %h %s' && pip install -q --no-deps -e . "
    "&& pip install -q numba soundfile pyyaml pyarrow huggingface_hub hf_xet")
-sh("python -c 'import torch, torch_xla; print(\"torch\", torch.__version__, \"torch_xla\", torch_xla.__version__)'")
+
+
+def works(module: str) -> bool:
+    return subprocess.run(["python", "-c", f"import {module}"], capture_output=True).returncode == 0
+
+
+# The TPU image may lack PyTorch/XLA or torchaudio; install versions that match its torch.
+if not works("torch_xla"):
+    sh("pip install -q torch==2.9.0 torchaudio==2.9.0 --index-url https://download.pytorch.org/whl/cpu "
+       "&& pip install -q 'torch_xla[tpu]==2.9.0'")
+if not works("torchaudio"):
+    version = subprocess.run(["python", "-c", "import torch; print(torch.__version__.split('+')[0])"],
+                             capture_output=True, text=True).stdout.strip()
+    sh(f"pip install -q --no-deps torchaudio=={version} --index-url https://download.pytorch.org/whl/cpu")
+sh("python -c 'import torch, torchaudio, torch_xla; print(\"torch\", torch.__version__, \"torchaudio\", "
+   "torchaudio.__version__, \"torch_xla\", torch_xla.__version__)'")
 hf_token()
 only = f"--only {ONLY}" if ONLY else ""
 sh(f"cd {CODE} && python -m voicemodel.data.from_hub --repo {DATA_REPO} --out {DATA} --no-audio "
-   f"--workers {os.cpu_count()} {only} | tail -3")
+   f"--workers {min(32, os.cpu_count())} {only} | tail -3")
 print(f"data ready after {(time.time() - started) / 60:.1f} min", flush=True)
 sh(f"du -sh {DATA}; df -h /tmp | tail -1")
 
